@@ -4,7 +4,7 @@
  * element with its own shadow root (isolated from YouTube's CSS) sharing one
  * constructed stylesheet, instead of a React root per card.
  */
-import { loadIconElement } from "../lib/icon-svg"
+import { FALLBACK_ICON_SVG, loadIconElement, sanitizeSvg } from "../lib/icon-svg"
 import { getIconUrl, iconColor } from "../lib/icons"
 import { badgeDescription, badgeLabel, type BadgeGroup } from "./channel-index"
 import { t } from "@/lib/i18n"
@@ -244,7 +244,9 @@ export function renderBadge(control: CardControl, groups: BadgeGroup[], dark: bo
   iconBox.setAttribute("aria-hidden", "true")
   void (async () => {
     const svg =
-      (await loadIconElement(iconUrl)) ?? (await loadIconElement(getIconUrl(null, iconColor(dark))))
+      (await loadIconElement(iconUrl)) ??
+      (await loadIconElement(getIconUrl(null, iconColor(dark)))) ??
+      sanitizeSvg(FALLBACK_ICON_SVG)
     if (svg && control.button.dataset.signature === signature) iconBox.replaceChildren(svg)
   })()
   const text = document.createElement("span")

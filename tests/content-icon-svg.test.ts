@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "bun:test";
 
 import { fetchIconSvg, getIconSvgCached } from "@/background/icons";
-import { loadIconElement, sanitizeSvg, setIconLoader } from "@/components/content/lib/icon-svg";
+import { FALLBACK_ICON_SVG, loadIconElement, sanitizeSvg, setIconLoader } from "@/components/content/lib/icon-svg";
 
 const ok = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M1 1h2"/></svg>';
 
@@ -23,6 +23,10 @@ describe("sanitizeSvg", () => {
 		expect(svg.querySelector("use")?.getAttribute("xlink:href") ?? null).toBeNull();
 		expect(svg.querySelector("a")?.getAttribute("href") ?? null).toBeNull();
 		expect(svg.querySelector("path")?.getAttribute("onclick")).toBeNull();
+	});
+
+	it("parses the bundled fallback icon", () => {
+		expect(sanitizeSvg(FALLBACK_ICON_SVG)?.querySelector("path")).toBeTruthy();
 	});
 
 	it("rejects non-svg markup", () => {

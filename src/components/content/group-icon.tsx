@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react"
 
 import { cn } from "@/lib/utils"
 
-import { loadIconElement } from "./lib/icon-svg"
+import { FALLBACK_ICON_SVG, loadIconElement, sanitizeSvg } from "./lib/icon-svg"
 import { getIconUrl } from "./lib/icons"
 
 /**
@@ -29,7 +29,8 @@ export function GroupIcon({
     ;(async () => {
       const svg =
         (await loadIconElement(getIconUrl(icon, color), host.ownerDocument)) ??
-        (await loadIconElement(getIconUrl(null, color), host.ownerDocument))
+        (await loadIconElement(getIconUrl(null, color), host.ownerDocument)) ??
+        sanitizeSvg(FALLBACK_ICON_SVG, host.ownerDocument)
       if (!cancelled) host.replaceChildren(...(svg ? [svg] : []))
     })()
     return () => {
@@ -41,6 +42,7 @@ export function GroupIcon({
     <span
       ref={ref}
       aria-hidden
+      style={color ? { color } : undefined}
       className={cn("inline-block size-4 shrink-0 select-none [&>svg]:block", className)}
     />
   )
