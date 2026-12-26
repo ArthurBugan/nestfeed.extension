@@ -1,24 +1,6 @@
-const browser = (globalThis as any).browser
+import { setupToolbarAction } from "@/lib/browser-compat"
 
 export {}
 
-if (typeof chrome !== "undefined" && chrome.sidePanel) {
-  chrome.sidePanel
-    .setPanelBehavior({ openPanelOnActionClick: true })
-    .catch((error) => console.error(error))
-}
-
-if (typeof browser !== "undefined") {
-  if (browser.sidebarAction) {
-    browser.sidebarAction
-      .setPanel({ panel: "sidepanel.html" })
-      .catch((e: any) => console.error(e))
-  }
-  if (browser.browserAction) {
-    browser.browserAction.onClicked.addListener(() => {
-      if (browser.sidebarAction) {
-        browser.sidebarAction.open()
-      }
-    })
-  }
-}
+// Chrome side panel / Firefox sidebar / Safari popup: see browser-compat.
+setupToolbarAction()

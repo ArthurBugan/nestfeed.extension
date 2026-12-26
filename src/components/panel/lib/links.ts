@@ -1,3 +1,5 @@
+import { extensionApi, getBrowserType, type BrowserType } from "@/lib/browser-compat"
+
 /** External destinations used by the extension pages. */
 export const WEB_URL = "https://nestfeed.app"
 export const DASHBOARD_URL = `${WEB_URL}/dashboard/groups`
@@ -10,18 +12,7 @@ export const CONTACT_EMAIL = "admin@nestfeed.app"
 export const groupDashboardUrl = (groupId: string) =>
   `${DASHBOARD_URL}/${encodeURIComponent(groupId)}`
 
-export type BrowserType = "chrome" | "firefox" | "safari" | "unknown"
-
-type BrowserGlobals = typeof globalThis & { browser?: unknown; safari?: unknown }
-
-export function getBrowserType(): BrowserType {
-  const g = globalThis as BrowserGlobals
-  if (typeof chrome !== "undefined" && typeof chrome.runtime !== "undefined")
-    return "chrome"
-  if (typeof g.browser !== "undefined") return "firefox"
-  if (typeof g.safari !== "undefined") return "safari"
-  return "unknown"
-}
+export { getBrowserType, type BrowserType }
 
 export type SocialProvider = "google" | "discord"
 
@@ -37,8 +28,9 @@ export function openExternal(url: string) {
 
 /** Opens the extension options page, falling back to a new tab. */
 export function openOptionsPage() {
-  if (typeof chrome !== "undefined" && chrome.runtime?.openOptionsPage) {
-    chrome.runtime.openOptionsPage()
+  const api = extensionApi()
+  if (api?.runtime?.openOptionsPage) {
+    Promise.resolve(api.runtime.openOptionsPage()).catch(() => openExternal("/options.html"))
     return
   }
   openExternal("/options.html")

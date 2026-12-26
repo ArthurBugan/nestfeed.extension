@@ -1,13 +1,12 @@
 import type { PlasmoCSConfig } from "plasmo"
 
+import { BRIDGE_READY_EVENT } from "@/components/content/channel-actions/bridge"
+import { identifyChannel } from "@/components/content/channel-actions/bridge-identify"
 import {
   BRIDGE_ATTRIBUTE,
   BRIDGE_EVENT,
-  encodeBridgeValue,
-  findChannelInData,
-  type BridgeChannel
+  encodeBridgeValue
 } from "@/components/content/channel-actions/card-channel"
-import { BRIDGE_READY_EVENT } from "@/components/content/channel-actions/bridge"
 
 /**
  * Main-world helper. Content scripts run in an isolated world and can't see
@@ -18,6 +17,11 @@ import { BRIDGE_READY_EVENT } from "@/components/content/channel-actions/bridge"
  * `data-nestfeed-channel` attribute (DOM attributes are shared by both
  * worlds). Dispatch is synchronous, so the answer is there when
  * dispatchEvent returns. Nothing else runs here.
+ *
+ * Plasmo registers MAIN-world scripts from the background with
+ * scripting.registerContentScripts (Chrome 102+, Firefox 128+, Safari
+ * 16.4+). Where that is unavailable, or in tabs that loaded before the
+ * registration, the isolated world falls back (see bridge.ts).
  */
 export const config: PlasmoCSConfig = {
   matches: ["https://youtube.com/*", "https://www.youtube.com/*"],
@@ -25,66 +29,14 @@ export const config: PlasmoCSConfig = {
   all_frames: false
 }
 
-type AnyRecord = Record<string, any>
-
-const read = (getter: () => unknown) => {
-  try {
-    const value = getter()
-    return typeof value === "function" ? (value as () => unknown)() : value
-  } catch {
-    return undefined
-  }
-}
-
-/** Channel page: the browse response's channel metadata. */
-function fromChannelPage(element: Element): BridgeChannel | null {
-  const browse = element.closest("ytd-browse") as (Element & AnyRecord) | null
-  const meta = read(() => browse?.data?.metadata?.channelMetadataRenderer) as AnyRecord | undefined
-  if (!meta?.externalId) return null
-  const vanity = typeof meta.vanityChannelUrl === "string" ? meta.vanityChannelUrl : ""
-  const handle = vanity.match(/\/(@[^/?#]+)/)?.[1]
-  return {
-    id: meta.externalId,
-    url: handle ? `/${handle}` : undefined,
-    avatar: meta.avatar?.thumbnails?.[0]?.url,
-    name: typeof meta.title === "string" ? meta.title : undefined
-  }
-}
-
-function fromRenderer(element: Element & AnyRecord): BridgeChannel {
-  const sources = [
-    () => element.componentProps?.data,
-    () => element.rawProps?.data,
-    () => element.data,
-    () => element.polymerController?.__data?.data,
-    () => element.__data?.data,
-    () => (element.closest("ytd-rich-item-renderer") as AnyRecord | null)?.data
-  ]
-  for (const source of sources) {
-    const data = read(source)
-    if (!data || typeof data !== "object") continue
-    const found = findChannelInData(data)
-    if (found.id) return found
-  }
-  return {}
-}
-
 function identify(event: Event) {
-  const element = event.target as (Element & AnyRecord) | null
+  const element = event.target as Element | null
   if (!element || typeof element.setAttribute !== "function") return
-  let value: BridgeChannel = {}
-  try {
-    value = element.matches("yt-page-header-view-model, ytd-c4-tabbed-header-renderer, #channel-header")
-      ? (fromChannelPage(element) ?? {})
-      : fromRenderer(element)
-  } catch {
-    // Unknown data shape: answer "nothing found" so the caller falls back.
-  }
-  element.setAttribute(BRIDGE_ATTRIBUTE, encodeBridgeValue(value))
+  element.setAttribute(BRIDGE_ATTRIBUTE, encodeBridgeValue(identifyChannel(element)))
 }
 
 const flag = "__nestfeedBridge"
-const globals = window as unknown as AnyRecord
+const globals = window as unknown as Record<string, unknown>
 if (!globals[flag]) {
   globals[flag] = true
   document.addEventListener(BRIDGE_EVENT, identify, true)

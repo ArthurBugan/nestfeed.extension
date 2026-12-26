@@ -1,5 +1,10 @@
 import { describe, expect, it } from "bun:test";
-import { patchManifest } from "../scripts/patch-manifest";
+import {
+	GECKO_ID,
+	patchManifest,
+	SAFARI_POPUP_STYLE,
+	toSafariPopupHtml,
+} from "../scripts/patch-manifest";
 import { updateXcodeProject } from "../scripts/update-xcode";
 
 const base = () => ({
@@ -30,7 +35,11 @@ describe("patchManifest", () => {
 			{ ...base(), browser_action: { default_popup: "popup.html", default_icon: "i.png" } },
 			"2.0.0",
 		);
-		expect(m.sidebar_action).toEqual({ default_panel: "sidepanel.html" });
+		expect(m.sidebar_action).toEqual({
+			default_panel: "sidepanel.html",
+			default_title: "Nestfeed Youtube Organize",
+			default_icon: "i.png",
+		});
 		expect(m.browser_action).toEqual({
 			default_icon: "i.png",
 			default_title: "Nestfeed Youtube Organize",
@@ -50,12 +59,105 @@ describe("patchManifest", () => {
 		expect(m.version).toBe("3.1.0");
 	});
 
+	it("firefox: adds the gecko id, min versions and data collection declaration", () => {
+		const m = patchManifest("firefox", base(), "2.0.0");
+		expect(GECKO_ID).toBe("nestfeed@nestfeed.app");
+		expect(m.browser_specific_settings.gecko).toEqual({
+			id: GECKO_ID,
+			strict_min_version: "140.0",
+			data_collection_permissions: {
+				required: ["authenticationInfo", "personallyIdentifyingInfo", "websiteContent"],
+			},
+		});
+		expect(m.browser_specific_settings.gecko_android).toEqual({ strict_min_version: "142.0" });
+	});
+
+	it("firefox: keeps unrelated gecko settings", () => {
+		const m = patchManifest(
+			"firefox",
+			{ ...base(), browser_specific_settings: { gecko: { update_url: "u" } } },
+			"2.0.0",
+		);
+		expect(m.browser_specific_settings.gecko.update_url).toBe("u");
+		expect(m.browser_specific_settings.gecko.id).toBe(GECKO_ID);
+	});
+
+	it("firefox: drops keys and permissions Firefox doesn't implement", () => {
+		const m = patchManifest(
+			"firefox",
+			{
+				...base(),
+				permissions: ["storage", "scripting", "sidePanel", "https://x/*"],
+				externally_connectable: { matches: ["*://*.x.com/*"] },
+			},
+			"2.0.0",
+		);
+		expect(m.permissions).toEqual(["storage", "scripting", "https://x/*"]);
+		expect(m.externally_connectable).toBeUndefined();
+		expect(m.side_panel).toBeUndefined();
+	});
+
+	it("safari: drops the sidePanel permission but keeps externally_connectable", () => {
+		const m = patchManifest(
+			"safari",
+			{
+				...base(),
+				permissions: ["storage", "scripting", "sidePanel"],
+				externally_connectable: { matches: ["*://*.x.com/*"] },
+			},
+			"2.0.0",
+		);
+		expect(m.permissions).toEqual(["storage", "scripting"]);
+		expect(m.externally_connectable).toEqual({ matches: ["*://*.x.com/*"] });
+		expect(m.browser_specific_settings).toBeUndefined();
+	});
+
+	it("chrome: keeps sidePanel and has no gecko settings", () => {
+		const m = patchManifest("chrome", { ...base(), permissions: ["sidePanel"] }, "2.0.0");
+		expect(m.permissions).toEqual(["sidePanel"]);
+		expect(m.browser_specific_settings).toBeUndefined();
+	});
+
+	it("removes duplicate web_accessible_resources entries", () => {
+		const entry = { matches: ["https://youtube.com/*"], resources: ["a.css"] };
+		const other = { matches: ["https://x/*"], resources: ["a.css"] };
+		const m = patchManifest(
+			"safari",
+			{ ...base(), web_accessible_resources: [entry, { ...entry }, other, structuredClone(entry)] },
+			"1.0.0",
+		);
+		expect(m.web_accessible_resources).toEqual([entry, other]);
+		// MV2 string lists too.
+		const ff = patchManifest("firefox", { ...base(), web_accessible_resources: ["a", "b", "a"] }, "1.0.0");
+		expect(ff.web_accessible_resources).toEqual(["a", "b"]);
+	});
+
 	it("does not mutate the input manifest", () => {
 		const input = base();
 		const snapshot = structuredClone(input);
 		patchManifest("chrome", input, "9.9.9");
 		patchManifest("safari", input, "9.9.9");
 		expect(input).toEqual(snapshot);
+	});
+});
+
+describe("toSafariPopupHtml", () => {
+	const html = '<!DOCTYPE html><html><head><title>T</title></head><body><div id="__plasmo"></div></body></html>';
+
+	it("pins the popup size inside <head>", () => {
+		const out = toSafariPopupHtml(html);
+		expect(out).toContain(`${SAFARI_POPUP_STYLE}</head>`);
+		expect(SAFARI_POPUP_STYLE).toContain("width:380px");
+		expect(SAFARI_POPUP_STYLE).toContain("pointer:coarse");
+	});
+
+	it("is idempotent", () => {
+		const once = toSafariPopupHtml(html);
+		expect(toSafariPopupHtml(once)).toBe(once);
+	});
+
+	it("handles markup without a head", () => {
+		expect(toSafariPopupHtml("<div></div>")).toBe(`${SAFARI_POPUP_STYLE}<div></div>`);
 	});
 });
 

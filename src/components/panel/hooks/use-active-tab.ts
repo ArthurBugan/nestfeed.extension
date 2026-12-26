@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 
+import { extensionApi } from "@/lib/browser-compat"
+
 import { isWebUrl } from "../lib/format"
 
 export interface ActiveTab {
@@ -14,8 +16,10 @@ export interface ActiveTab {
  */
 export async function getActiveTab(): Promise<ActiveTab | null> {
   try {
-    if (typeof chrome === "undefined" || !chrome.tabs?.query) return null
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+    // `browser` first: Firefox's MV2 `chrome.tabs.query` is callback-only.
+    const tabs = extensionApi()?.tabs
+    if (!tabs?.query) return null
+    const [tab] = (await tabs.query({ active: true, currentWindow: true })) as chrome.tabs.Tab[]
     if (!tab || !isWebUrl(tab.url)) return null
     return { url: tab.url, title: tab.title || "" }
   } catch {

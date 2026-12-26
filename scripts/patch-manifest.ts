@@ -5,7 +5,7 @@
  *
  * The version always comes from package.json.
  */
-import { copyFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 import pkg from "../package.json"
@@ -23,9 +23,56 @@ const SAFARI_NAME = "Nestfeed YT Organize"
 
 type Manifest = Record<string, any>
 
+/**
+ * Firefox add-on ID. Must match the AMO listing: once a version is signed
+ * with an ID it can't change. Override with FIREFOX_ADDON_ID if the listing
+ * uses another one.
+ */
+export const GECKO_ID = process.env.FIREFOX_ADDON_ID || "nestfeed@nestfeed.app"
+/**
+ * 140 (current ESR) is the first Firefox that understands
+ * `data_collection_permissions`; it also has scripting.registerContentScripts
+ * with `world: "MAIN"` (128+), used for ChannelBridge. Firefox for Android
+ * got data_collection_permissions in 142.
+ */
+export const GECKO_MIN_VERSION = "140.0"
+export const GECKO_ANDROID_MIN_VERSION = "142.0"
+/**
+ * Declared to AMO (Firefox's built-in data consent): the login form sends the
+ * account email/password, and the channels the user saves (names, avatars,
+ * URLs taken from YouTube pages) are stored on the Nestfeed API.
+ */
+export const GECKO_DATA_COLLECTION = {
+  required: ["authenticationInfo", "personallyIdentifyingInfo", "websiteContent"]
+}
+
+/** Manifest keys/permissions a browser doesn't implement (they only cause warnings). */
+const UNSUPPORTED_PERMISSIONS: Partial<Record<Target, string[]>> = {
+  firefox: ["sidePanel"],
+  safari: ["sidePanel"]
+}
+
+const withoutPermissions = (permissions: unknown, drop: string[] = []) =>
+  Array.isArray(permissions) ? permissions.filter((p) => !drop.includes(p)) : permissions
+
+/** Plasmo emits one web_accessible_resources entry per content script, often identical. */
+function dedupeWebAccessibleResources(resources: unknown) {
+  if (!Array.isArray(resources)) return resources
+  const seen = new Set<string>()
+  return resources.filter((entry) => {
+    const key = JSON.stringify(entry)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 export function patchManifest(target: Target, manifest: Manifest, version: string): Manifest {
   const m: Manifest = structuredClone(manifest)
   m.version = version
+  if (m.permissions) m.permissions = withoutPermissions(m.permissions, UNSUPPORTED_PERMISSIONS[target])
+  if (m.web_accessible_resources)
+    m.web_accessible_resources = dedupeWebAccessibleResources(m.web_accessible_resources)
 
   switch (target) {
     case "chrome":
@@ -34,9 +81,29 @@ export function patchManifest(target: Target, manifest: Manifest, version: strin
       break
     case "firefox":
       m.name = NAME
-      m.sidebar_action = { default_panel: "sidepanel.html" }
       m.browser_action = { ...(m.browser_action ?? {}), default_title: NAME }
       delete m.browser_action.default_popup
+      m.sidebar_action = {
+        default_panel: "sidepanel.html",
+        default_title: NAME,
+        ...(m.browser_action.default_icon ? { default_icon: m.browser_action.default_icon } : {})
+      }
+      // MV3-only / Chrome-only keys Plasmo copies from package.json.
+      delete m.side_panel
+      delete m.externally_connectable
+      m.browser_specific_settings = {
+        ...(m.browser_specific_settings ?? {}),
+        gecko: {
+          ...(m.browser_specific_settings?.gecko ?? {}),
+          id: GECKO_ID,
+          strict_min_version: GECKO_MIN_VERSION,
+          data_collection_permissions: GECKO_DATA_COLLECTION
+        },
+        gecko_android: {
+          ...(m.browser_specific_settings?.gecko_android ?? {}),
+          strict_min_version: GECKO_ANDROID_MIN_VERSION
+        }
+      }
       break
     case "safari":
       m.name = SAFARI_NAME
@@ -45,6 +112,25 @@ export function patchManifest(target: Target, manifest: Manifest, version: strin
       break
   }
   return m
+}
+
+/**
+ * Safari has no side panel, so the panel ships as the toolbar popup. A popup
+ * is sized from its content, and the panel's layout fills the viewport
+ * (h-screen), which would collapse it: pin a panel-like size on desktop
+ * (macOS popovers), and fill the sheet on touch devices (iOS/iPadOS).
+ */
+export const SAFARI_POPUP_STYLE = `<style id="nestfeed-popup">
+html{width:380px;height:600px}
+body{width:100%;height:100%;margin:0;overflow:hidden}
+@media (pointer:coarse){html{width:100%;height:100%}}
+</style>`
+
+export function toSafariPopupHtml(html: string) {
+  if (html.includes('id="nestfeed-popup"')) return html
+  return html.includes("</head>")
+    ? html.replace("</head>", `${SAFARI_POPUP_STYLE}</head>`)
+    : `${SAFARI_POPUP_STYLE}${html}`
 }
 
 if (import.meta.main) {
@@ -57,6 +143,9 @@ if (import.meta.main) {
   const file = join(dir, "manifest.json")
   const manifest = await Bun.file(file).json()
   await Bun.write(file, JSON.stringify(patchManifest(target, manifest, pkg.version), null, 2))
-  if (target === "safari") copyFileSync(join(dir, "sidepanel.html"), join(dir, "popup.html"))
+  if (target === "safari") {
+    const panel = readFileSync(join(dir, "sidepanel.html"), "utf8")
+    writeFileSync(join(dir, "popup.html"), toSafariPopupHtml(panel))
+  }
   console.log(`Patched ${file} (${target}, v${pkg.version})`)
 }
