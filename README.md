@@ -19,6 +19,7 @@ bun run dev:firefox    # Firefox MV2
 | --- | --- |
 | `bun run build:chrome` | Production build for Chrome (`build/chrome-mv3-prod`) |
 | `bun run build:firefox` | Production build for Firefox (`build/firefox-mv2-prod`) |
+| `bun run release:firefox` | Firefox build + `web-ext lint` + `build/nestfeed-firefox-<version>.zip` (upload to AMO) + `build/nestfeed-source-<version>.zip` (source for AMO review) |
 | `bun run build:ios` | Safari build + sync to the Xcode project |
 | `bun run package` | Zip the last build for store upload |
 | `bun test` | Unit tests (happy-dom + Testing Library) |

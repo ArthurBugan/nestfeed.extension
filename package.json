@@ -11,6 +11,7 @@
     "build:chrome": "bun run css && plasmo build --hoist && bun scripts/patch-manifest.ts chrome",
     "build:firefox": "bun run css && plasmo build --hoist --target=firefox-mv2 && bun scripts/patch-manifest.ts firefox",
     "build:ios": "bun run css && plasmo build --hoist --target=safari-mv3 && bun scripts/patch-manifest.ts safari && bun scripts/update-xcode.ts",
+    "release:firefox": "bun scripts/release-firefox.ts",
     "copy-assets": "bun scripts/copy-assets.ts",
     "package": "plasmo package",
     "test": "bun test",
@@ -69,7 +70,8 @@
     "postcss": "^8.5.35",
     "prettier": "3.10.3",
     "tailwindcss": "^4.3.5",
-    "typescript": "7.1.2"
+    "typescript": "7.1.2",
+    "web-ext": "^10.10.0"
   },
   "manifest": {
     "name": "__MSG_extensionName__",
