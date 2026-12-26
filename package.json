@@ -80,14 +80,11 @@
       "https://www.youtube.com/*",
       "https://nestfeed.app/*",
       "https://coolify.nestfeed.app/*",
-      "https://api.nestfeed.app/*",
-      "https://www.crunchyroll.com/*",
-      "https://www.tiktok.com/*"
+      "https://api.nestfeed.app/*"
     ],
     "permissions": [
       "storage",
-      "activeTab",
-      "cookies"
+      "activeTab"
     ],
     "commands": {
       "open-command-palette": {
