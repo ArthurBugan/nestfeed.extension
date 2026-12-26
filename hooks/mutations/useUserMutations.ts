@@ -70,12 +70,11 @@ const logout = async (): Promise<{ message: string }> => {
 	return response.data;
 };
 
-export const useLogoutMutation = () => {
-	const navigate = useNavigate();
+export const useLogoutMutation = (onLoggedOut?: () => void) => {
 	return useMutation({
 		mutationFn: () => logout(),
 		onSuccess: () => {
-			navigate({ to: "/" });
+			onLoggedOut?.();
 		},
 		onError: (error) => {
 			console.error("Logout failed:", error);

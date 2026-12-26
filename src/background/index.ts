@@ -1,4 +1,6 @@
-declare const browser: any
+const browser = (globalThis as any).browser
+
+export {}
 
 if (typeof chrome !== "undefined" && chrome.sidePanel) {
   chrome.sidePanel

@@ -4,6 +4,9 @@
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities);
 
+@source "../";
+@source "../../hooks";
+
 html {
 	font-size: var(--base-font-size, 16px);
 	font-family: Arial, Helvetica, sans-serif;

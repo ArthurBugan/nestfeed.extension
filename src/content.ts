@@ -7,8 +7,8 @@ export const config: PlasmoCSConfig = {
 }
 
 relayMessage({
-  name: "save-auth"
-});
+  name: "save-auth" as never
+})
 
 const flag = document.createElement('div');
 flag.id = 'groupify-flag';

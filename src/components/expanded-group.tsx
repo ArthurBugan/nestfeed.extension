@@ -1,6 +1,6 @@
 import React from "react"
 import { useGroup } from "@/hooks/useQuery/useGroups"
-import { Loader2, Youtube } from "lucide-react"
+import { CirclePlay, Loader2 } from "lucide-react"
 import { cn, getChannelUrl } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
@@ -51,7 +51,7 @@ export const ExpandedGroup: React.FC<ExpandedGroupProps> = ({ group }) => {
               className="object-cover"
             />
             <AvatarFallback className="dark:bg-white/10">
-              <Youtube className="h-3 w-3 dark:text-white/50" />
+              <CirclePlay className="h-3 w-3 dark:text-white/50" />
             </AvatarFallback>
           </Avatar>
           <span className="text-xs truncate dark:text-white/70">
