@@ -1,19 +1,21 @@
 import * as Popover from "@radix-ui/react-popover"
 import { FolderKanban, PanelLeftOpen } from "lucide-react"
-import { useLayoutEffect, useRef, useState } from "react"
+import { useLayoutEffect, useMemo, useRef, useState } from "react"
 
 import { cn } from "@/lib/utils"
 
 import { useContentContext } from "../content-root"
 import { GroupIcon } from "../group-icon"
 import { YOUTUBE_FONT, openDashboard } from "../lib/constants"
-import { flattenGroupTree } from "../lib/group-tree"
+import { flattenGroupTree, type GroupNode } from "../lib/group-tree"
 import { t } from "../lib/i18n"
 import { iconColor } from "../lib/icons"
 import { openFullGuide, readMiniGuideStyle, requestGroupFeed } from "./guide-dom"
 import { REVEAL_SECTION_EVENT } from "./nestfeed-sidebar"
 import { EmptyGroupsRow, ErrorRow, SignedOutRow, SkeletonRows } from "./sidebar-states"
+import { UnreadBadge, unreadLabel } from "./unread-badge"
 import { useSidebarData } from "./use-sidebar-data"
+import { useUnreadCounts } from "./use-unread"
 import { compactCount, yt } from "./yt-styles"
 
 /** Opens the full guide and scrolls our section into view (optionally expanding a group). */
@@ -27,6 +29,19 @@ export function revealInGuide(groupId?: string) {
       ),
     350
   )
+}
+
+/** Every node of the tree, parents before children (same order as flattenGroupTree). */
+const allNodes = (roots: GroupNode[]): GroupNode[] =>
+  roots.flatMap((node) => [node, ...allNodes(node.children)])
+
+/** Total new videos across root groups, from stored digests only (no fetching). */
+function useRailUnread() {
+  const { tree } = useSidebarData()
+  const counts = useUnreadCounts(tree, { refresh: false })
+  let total = 0
+  for (const count of counts.values()) total += count ?? 0
+  return total
 }
 
 /** Mirrors how YouTube currently draws the rail: icon-only pills or icon + label tiles. */
@@ -50,6 +65,7 @@ export function MiniGuideEntry() {
   const [open, setOpen] = useState(false)
   const { overlay } = useContentContext()
   const label = t("sidebar_groups_short", "Groups")
+  const railUnread = useRailUnread()
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
@@ -57,7 +73,7 @@ export function MiniGuideEntry() {
         <button
           ref={ref}
           type="button"
-          aria-label={label}
+          aria-label={railUnread > 0 ? `${label}, ${unreadLabel(railUnread)}` : label}
           title={labels ? undefined : label}
           style={{ fontFamily: YOUTUBE_FONT }}
           className={cn(
@@ -71,7 +87,15 @@ export function MiniGuideEntry() {
             yt.focus,
             open && yt.activeBg
           )}>
-          <FolderKanban aria-hidden className="size-6" strokeWidth={1.5} />
+          <span className="relative">
+            <FolderKanban aria-hidden className="size-6" strokeWidth={1.5} />
+            {railUnread > 0 && (
+              <span
+                aria-hidden
+                className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-(--nf-yt-cta) ring-2 ring-[var(--yt-sys-color-baseline--base-background,var(--yt-spec-base-background,transparent))]"
+              />
+            )}
+          </span>
           {labels && <span className="max-w-full truncate px-1 text-[10px] leading-[14px]">{label}</span>}
         </button>
       </Popover.Trigger>
@@ -110,6 +134,8 @@ function MiniGuideGroups({ onDone }: { onDone: () => void }) {
   const { dark } = useContentContext()
   const data = useSidebarData()
   const groups = flattenGroupTree(data.tree)
+  const nodes = useMemo(() => allNodes(data.tree), [data.tree])
+  const unread = useUnreadCounts(nodes)
 
   const openGroup = (groupId: string) => {
     onDone()
@@ -141,11 +167,13 @@ function MiniGuideGroups({ onDone }: { onDone: () => void }) {
               className={cn(yt.row, "cursor-pointer gap-4", yt.hoverBg, yt.pressBg, yt.focus)}>
               <GroupIcon icon={group.icon} color={iconColor(dark)} className="size-6" />
               <span className="min-w-0 flex-1 truncate">{group.name}</span>
-              {group.channelCount > 0 && (
+              {(unread.get(group.id) ?? 0) > 0 ? (
+                <UnreadBadge count={unread.get(group.id)} />
+              ) : group.channelCount > 0 ? (
                 <span className={cn("tabular-nums text-xs", yt.textSecondary)}>
                   {compactCount(group.channelCount)}
                 </span>
-              )}
+              ) : null}
             </button>
           ))
         )}

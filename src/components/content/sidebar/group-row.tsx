@@ -14,8 +14,10 @@ import { iconColor } from "../lib/icons"
 import { ChannelRow } from "./channel-row"
 import { requestGroupFeed } from "./guide-dom"
 import { ErrorRow, SkeletonRows } from "./sidebar-states"
+import { UnreadBadge } from "./unread-badge"
 import { useExpandedGroups } from "./use-expanded-groups"
 import { useGroupChannels } from "./use-sidebar-data"
+import { useGroupUnread } from "./use-unread"
 import { compactCount, rowIndent, yt } from "./yt-styles"
 
 /**
@@ -59,6 +61,8 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
   const open = expandable && expanded.isOpen(node.id)
   const setOpen = (next: boolean) => expanded.setOpen(node.id, next)
   const { channels, isPending, isError, retry } = useChannels(node.id, open, node.channelCount)
+  const unread = useGroupUnread(node)
+  const hasUnread = unread != null && unread > 0
 
   const openFeed = () => {
     // Until a feed listener handles the event, the row still does something useful.
@@ -79,9 +83,9 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
             "cursor-pointer",
             // Room for the count, or for the chevron when it is showing.
             open
-              ? "pr-11"
+              ? hasUnread ? "pr-[76px]" : "pr-11"
               : cn(
-                  node.channelCount > 0 ? "pr-9" : "pr-3",
+                  hasUnread ? "pr-12" : node.channelCount > 0 ? "pr-9" : "pr-3",
                   expandable && "group-focus-within/row:pr-11 group-hover/row:pr-11"
                 ),
             yt.text,
@@ -95,7 +99,19 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
           <span className="min-w-0 flex-1 truncate">{node.name}</span>
         </button>
 
-        {node.channelCount > 0 && !open && (
+        {hasUnread && (
+          <UnreadBadge
+            count={unread}
+            className={cn(
+              "pointer-events-none absolute inset-y-0",
+              open
+                ? "right-11"
+                : cn("right-3 transition-opacity", expandable && "group-focus-within/row:opacity-0 group-hover/row:opacity-0")
+            )}
+          />
+        )}
+
+        {node.channelCount > 0 && !open && !hasUnread && (
           <span
             aria-label={countLabel}
             className={cn(

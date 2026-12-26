@@ -1,5 +1,5 @@
 import { useQueries, useQuery, type UseQueryResult } from "@tanstack/react-query"
-import { useMemo } from "react"
+import { useEffect, useMemo } from "react"
 
 import { getGroup, useGroups, type Group } from "@/hooks/useQuery/useGroups"
 import { queryKeys } from "@/hooks/utils/queryKeys"
@@ -10,6 +10,7 @@ import { resolveHandle } from "../lib/youtube"
 import { collectGroupChannels, findGroupNode } from "../feed-filter/match"
 import { createLimiter, getFeedChannels, mergeFeedVideos, type FeedChannel } from "./feed-utils"
 import { parseChannelFeed, type FeedVideo } from "./rss"
+import { saveDigests, toDigest, type DigestMap } from "./seen"
 
 /** Feeds fetched at once; YouTube rate-limits bursts of feed requests. */
 const FEED_CONCURRENCY = 4
@@ -43,6 +44,9 @@ function combineFeeds(results: FeedResult[]) {
     videos: mergeFeedVideos(results.map((result) => result.data)),
     settled: results.filter((result) => result.isSuccess || result.isError).length,
     failed: results.map((result) => result.isError),
+    /** dataUpdatedAt per channel (0 while it has no data). */
+    updatedAt: results.map((result) => (result.isSuccess ? result.dataUpdatedAt : 0)),
+    data: results.map((result) => result.data),
     isFetching: results.some((result) => result.isFetching),
     refetchFailed: () => {
       for (const result of results) if (result.isError) void result.refetch()
@@ -62,6 +66,11 @@ export interface GroupFeedData {
   failedChannels: FeedChannel[]
   /** At least one channel feed is still loading. */
   isFetchingFeeds: boolean
+  /**
+   * When the oldest loaded channel feed was fetched: every upload before this
+   * moment that the feeds carry is in `videos`. null until one has loaded.
+   */
+  fetchedAt: number | null
   refetch: () => void
 }
 
@@ -106,6 +115,20 @@ export function useGroupFeed(groupId: string | null): GroupFeedData {
     combine: combineFeeds
   })
 
+  // Share what we just fetched with the guide's unread counts (other scripts).
+  const updatedKey = feeds.updatedAt.join(",")
+  useEffect(() => {
+    const updates: DigestMap = {}
+    channels.forEach((channel, i) => {
+      const data = feeds.data[i]
+      if (data && feeds.updatedAt[i]) updates[channel.key] = toDigest(data, feeds.updatedAt[i])
+    })
+    if (Object.keys(updates).length) saveDigests(updates)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [updatedKey, channels])
+
+  const loadedAt = feeds.updatedAt.filter(Boolean)
+
   const group =
     groupQuery.data ??
     (listNode ? { id: listNode.id, name: listNode.name, icon: listNode.icon } : null)
@@ -119,6 +142,7 @@ export function useGroupFeed(groupId: string | null): GroupFeedData {
     settled: feeds.settled,
     failedChannels: channels.filter((_, i) => feeds.failed[i]),
     isFetchingFeeds: feeds.isFetching,
+    fetchedAt: loadedAt.length ? Math.min(...loadedAt) : null,
     refetch: () => {
       void groupQuery.refetch()
       feeds.refetchFailed()

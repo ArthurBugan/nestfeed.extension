@@ -166,3 +166,28 @@ export function createLimiter(limit: number) {
     })
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/* Play all                                                                   */
+/* -------------------------------------------------------------------------- */
+
+/** watch_videos accepts at most 50 ids. */
+export const PLAY_ALL_LIMIT = 50
+
+/**
+ * YouTube's `watch_videos` endpoint turns a list of ids into an anonymous
+ * playlist (it redirects to /watch?v=<first>&list=TL…) and starts playing,
+ * no sign-in or saved playlist needed. Order is kept; duplicates dropped.
+ */
+export function buildPlayAllUrl(videoIds: string[], limit = PLAY_ALL_LIMIT): string | null {
+  const ids = [...new Set(videoIds.filter((id) => /^[\w-]{11}$/.test(id)))].slice(0, limit)
+  if (ids.length === 0) return null
+  return `https://www.youtube.com/watch_videos?video_ids=${ids.join(",")}`
+}
+
+/** A channel's page: canonical /channel/UC… when known, else its @handle. */
+export function channelPath(channel: Pick<FeedChannel, "ucId" | "handle" | "key">): string {
+  if (channel.ucId) return `/channel/${channel.ucId}`
+  const handle = channel.handle ?? channel.key
+  return `/${handle.startsWith("@") ? handle : `@${handle}`}`
+}

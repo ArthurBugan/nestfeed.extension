@@ -1,4 +1,4 @@
-import { AlertCircle, ExternalLink, Inbox, LogIn, RotateCw, X } from "lucide-react"
+import { AlertCircle, ArrowUpRight, Check, EyeOff, ExternalLink, Inbox, LogIn, Play, RotateCw, X } from "lucide-react"
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 
 import { cn } from "@/lib/utils"
@@ -9,12 +9,23 @@ import { GroupIcon } from "../group-icon"
 import { YOUTUBE_FONT, groupDashboardUrl, openDashboard } from "../lib/constants"
 import { iconColor } from "../lib/icons"
 import { Tooltip, TooltipProvider } from "../tooltip"
-import { filterFeedVideos, type FeedChannel, type FeedFilter, type FeedKind } from "./feed-utils"
+import {
+  buildPlayAllUrl,
+  channelPath,
+  filterFeedVideos,
+  type FeedChannel,
+  type FeedFilter,
+  type FeedKind
+} from "./feed-utils"
 import { pageBackground, ytf } from "./feed-styles"
+import { navigateToChannel } from "./navigate"
 import { usePageCover } from "./page-cover"
+import { isNewSince } from "./seen"
+import { useGroupPrefs, useLastVisit, useWatched } from "./use-feed-state"
 import { useFeedLayout } from "./use-feed-layout"
 import { useGroupFeed } from "./use-group-feed"
 import { VideoCard, VideoCardSkeleton } from "./video-card"
+import { isWatched, progressOf } from "./watched"
 
 const KINDS: Array<{ id: FeedKind; label: string }> = [
   { id: "all", label: "All" },
@@ -46,6 +57,9 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
   usePageCover(true)
   const feed = useGroupFeed(groupId)
   const [filter, setFilter] = useState<FeedFilter>({ kind: "all", channelKey: null })
+  const groupPrefs = useGroupPrefs(groupId)
+  const [hideWatched, setHideWatched] = useState(false)
+  const watched = useWatched()
   const headingId = useId()
   const rootRef = useRef<HTMLElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -75,15 +89,44 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
     return () => document.removeEventListener("keydown", onKeyDown, true)
   }, [onClose])
 
+  // Restore this group's remembered chips once, when they load.
+  const restored = useRef(false)
+  useEffect(() => {
+    if (!groupPrefs.loaded || restored.current) return
+    restored.current = true
+    const { kind = "all", hideWatched = false } = groupPrefs.prefs
+    setFilter((prev) => ({ ...prev, kind }))
+    setHideWatched(hideWatched)
+  }, [groupPrefs.loaded, groupPrefs.prefs])
+
+  const setKind = (kind: FeedKind) => {
+    setFilter((prev) => ({ ...prev, kind }))
+    groupPrefs.update({ kind })
+  }
+  const toggleHideWatched = () => {
+    setHideWatched(!hideWatched)
+    groupPrefs.update({ hideWatched: !hideWatched })
+  }
+
   const channelsByKey = useMemo(
     () => new Map(feed.channels.map((channel) => [channel.key, channel])),
     [feed.channels]
   )
-  const visible = useMemo(() => filterFeedVideos(feed.videos, filter), [feed.videos, filter])
+  const visible = useMemo(() => {
+    const filtered = filterFeedVideos(feed.videos, filter)
+    return hideWatched ? filtered.filter((video) => !isWatched(watched, video.videoId)) : filtered
+  }, [feed.videos, filter, hideWatched, watched])
   const hasShorts = feed.videos.some((video) => video.isShort)
   const total = feed.channels.length
   const loadingFeeds = total > 0 && feed.settled < total
   const showSkeleton = feed.isGroupLoading || (loadingFeeds && feed.videos.length === 0)
+  const visit = useLastVisit(groupId, feed.fetchedAt, total > 0 && !loadingFeeds)
+  const newCount = useMemo(
+    () => feed.videos.filter((video) => isNewSince(video.published, visit.since)).length,
+    [feed.videos, visit.since]
+  )
+  const anyWatched = feed.videos.some((video) => isWatched(watched, video.videoId))
+  const playAllUrl = buildPlayAllUrl(visible.map((video) => video.videoId))
 
   let body: ReactNode
   if (feed.groupError) {
@@ -137,9 +180,15 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
       <FeedMessage
         icon={<Inbox />}
         title={filter.kind === "shorts" ? "No Shorts here" : "No videos here"}
-        description="Nothing recent matches these filters."
+        description={
+          hideWatched ? "You've watched everything recent that matches these filters." : "Nothing recent matches these filters."
+        }
         action={
-          <PillButton onClick={() => setFilter({ kind: "all", channelKey: null })}>
+          <PillButton
+            onClick={() => {
+              setFilter({ kind: "all", channelKey: null })
+              if (hideWatched) setHideWatched(false)
+            }}>
             Show everything
           </PillButton>
         }
@@ -155,6 +204,8 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
             channel={channelsByKey.get(video.channelKey)}
             now={now}
             locale={locale}
+            isNew={isNewSince(video.published, visit.since)}
+            progress={progressOf(watched, video.videoId)}
           />
         ))}
         {loadingFeeds &&
@@ -188,6 +239,8 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
             onRefresh={feed.refetch}
             onClose={onClose}
             manageUrl={groupDashboardUrl(groupId)}
+            playAllUrl={playAllUrl}
+            playAllCount={Math.min(visible.length, 50)}
           />
 
           {total > 0 && !feed.groupError && (
@@ -205,28 +258,33 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
                     <Chip
                       key={kind.id}
                       active={filter.kind === kind.id}
-                      onClick={() => setFilter((prev) => ({ ...prev, kind: kind.id }))}>
+                      onClick={() => setKind(kind.id)}
+                      title={kind.id === "videos" ? "Hide Shorts (remembered for this group)" : undefined}>
                       {kind.label}
                     </Chip>
                   )
+                )}
+                {(anyWatched || hideWatched) && (
+                  <Chip active={hideWatched} onClick={toggleHideWatched} className="pl-2.5">
+                    {hideWatched ? <Check className="size-4" /> : <EyeOff className="size-4" />}
+                    Hide watched
+                  </Chip>
                 )}
                 {feed.channels.length > 1 && (
                   <>
                     <span aria-hidden className={cn("mx-1 h-6 w-px shrink-0 bg-(--nf-yt-divider)")} />
                     {feed.channels.map((channel) => (
-                      <Chip
+                      <ChannelChip
                         key={channel.key}
+                        channel={channel}
                         active={filter.channelKey === channel.key}
-                        onClick={() =>
+                        onToggle={() =>
                           setFilter((prev) => ({
                             ...prev,
                             channelKey: prev.channelKey === channel.key ? null : channel.key
                           }))
                         }
-                        className="pl-1.5">
-                        <ChannelAvatar src={channel.thumbnail} name={channel.name} className="size-6 text-sm" />
-                        <span className="max-w-[180px] truncate">{channel.name}</span>
-                      </Chip>
+                      />
                     ))}
                   </>
                 )}
@@ -238,6 +296,21 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
                 failed={feed.failedChannels}
                 onRetry={feed.refetch}
               />
+              {newCount > 0 && (
+                <div className={cn("flex min-h-5 items-center gap-2 text-sm", ytf.textSecondary)}>
+                  <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-(--nf-yt-cta)" />
+                  <span>
+                    {newCount} new since your last visit
+                  </span>
+                  <span aria-hidden>•</span>
+                  <button
+                    type="button"
+                    onClick={visit.markAllSeen}
+                    className={cn("cursor-pointer rounded font-medium text-(--nf-yt-cta)", ytf.focus)}>
+                    Mark all as seen
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -259,7 +332,9 @@ function FeedHeader({
   refreshing,
   onRefresh,
   onClose,
-  manageUrl
+  manageUrl,
+  playAllUrl,
+  playAllCount
 }: {
   headingId: string
   headingRef: React.RefObject<HTMLHeadingElement | null>
@@ -273,6 +348,9 @@ function FeedHeader({
   onClose: () => void
   /** This group's page on nestfeed.app. */
   manageUrl: string
+  /** watch_videos queue of the videos currently shown (null when none). */
+  playAllUrl: string | null
+  playAllCount: number
 }) {
   const stack = channels.slice(0, 5)
   return (
@@ -294,15 +372,25 @@ function FeedHeader({
         </h2>
         <div className={cn("mt-2 flex items-center gap-2 text-sm", ytf.textSecondary)}>
           {stack.length > 0 && (
-            <span className="flex -space-x-2" aria-hidden>
-              {stack.map((channel) => (
-                <ChannelAvatar
-                  key={channel.key}
-                  src={channel.thumbnail}
-                  name={channel.name}
-                  className="size-6 text-xs ring-2 ring-(--nf-yt-bg)"
-                />
-              ))}
+            <span className="flex -space-x-2">
+              {stack.map((channel) => {
+                const path = channelPath(channel)
+                return (
+                  <Tooltip key={channel.key} label={channel.name}>
+                    <a
+                      href={path}
+                      aria-label={`Open ${channel.name} channel`}
+                      onClick={(event) => navigateToChannel(event, path, channel.ucId)}
+                      className={cn("relative rounded-full transition-transform hover:z-10 hover:scale-110 focus-visible:z-10", ytf.focus)}>
+                      <ChannelAvatar
+                        src={channel.thumbnail}
+                        name={channel.name}
+                        className="size-6 text-xs ring-2 ring-(--nf-yt-bg)"
+                      />
+                    </a>
+                  </Tooltip>
+                )
+              })}
             </span>
           )}
           <span>
@@ -313,6 +401,14 @@ function FeedHeader({
       </div>
 
       <div className="flex items-center gap-2">
+        {playAllUrl && (
+          <a
+            href={playAllUrl}
+            title={`Play ${playAllCount} ${playAllCount === 1 ? "video" : "videos"} as a queue, newest first`}
+            className={cn(pill, "bg-(--nf-yt-text) text-(--nf-yt-bg) hover:opacity-90", ytf.focus)}>
+            <Play className="fill-current" /> Play all
+          </a>
+        )}
         <Tooltip label="Refresh">
           <button
             type="button"
@@ -428,21 +524,71 @@ function Chip({
   active,
   onClick,
   className,
+  title,
   children
 }: {
   active: boolean
   onClick: () => void
   className?: string
+  title?: string
   children: ReactNode
 }) {
   return (
     <button
       type="button"
       aria-pressed={active}
+      title={title}
       onClick={onClick}
       className={cn(ytf.chip, active ? ytf.chipActive : ytf.chipIdle, ytf.focus, className)}>
       {children}
     </button>
+  )
+}
+
+/**
+ * A channel filter chip with an "open channel" link on its end: the chip
+ * toggles the filter, the arrow (shown on hover/focus) goes to the channel.
+ * Two sibling controls in one pill, so both stay keyboard reachable.
+ */
+function ChannelChip({
+  channel,
+  active,
+  onToggle
+}: {
+  channel: FeedChannel
+  active: boolean
+  onToggle: () => void
+}) {
+  const path = channelPath(channel)
+  return (
+    <span
+      className={cn(
+        "group/chip inline-flex h-8 shrink-0 items-center rounded-lg transition-colors",
+        active ? ytf.chipActive : ytf.chipIdle
+      )}>
+      <button
+        type="button"
+        aria-pressed={active}
+        onClick={onToggle}
+        className={cn(
+          "inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg pr-1 pl-1.5 text-sm font-medium whitespace-nowrap select-none",
+          ytf.focus
+        )}>
+        <ChannelAvatar src={channel.thumbnail} name={channel.name} className="size-6 text-sm" />
+        <span className="max-w-[180px] truncate">{channel.name}</span>
+      </button>
+      <a
+        href={path}
+        aria-label={`Open ${channel.name} channel`}
+        title={`Open ${channel.name} channel`}
+        onClick={(event) => navigateToChannel(event, path, channel.ucId)}
+        className={cn(
+          "mr-1 grid size-6 place-items-center rounded-full opacity-0 transition-opacity group-hover/chip:opacity-100 focus-visible:opacity-100 hover:bg-(--nf-yt-active) [&_svg]:size-4",
+          ytf.focus
+        )}>
+        <ArrowUpRight aria-hidden />
+      </a>
+    </span>
   )
 }
 
