@@ -11,6 +11,7 @@ import { iconColor } from "../lib/icons"
 import { Tooltip, TooltipProvider } from "../tooltip"
 import { filterFeedVideos, type FeedChannel, type FeedFilter, type FeedKind } from "./feed-utils"
 import { pageBackground, ytf } from "./feed-styles"
+import { usePageCover } from "./page-cover"
 import { useFeedLayout } from "./use-feed-layout"
 import { useGroupFeed } from "./use-group-feed"
 import { VideoCard, VideoCardSkeleton } from "./video-card"
@@ -42,6 +43,7 @@ const isEditable = (el: EventTarget | null) =>
 export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: () => void }) {
   const { dark } = useContentContext()
   const rect = useFeedLayout(true)
+  usePageCover(true)
   const feed = useGroupFeed(groupId)
   const [filter, setFilter] = useState<FeedFilter>({ kind: "all", channelKey: null })
   const headingId = useId()
