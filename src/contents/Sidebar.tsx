@@ -1,12 +1,20 @@
 import cssText from "data-text:../style.css"
 import type {
   PlasmoCSConfig,
-  PlasmoGetInlineAnchor,
+  PlasmoCSUIProps,
+  PlasmoGetInlineAnchorList,
   PlasmoGetShadowHostId
 } from "plasmo"
 
 import { ContentRoot } from "@/components/content/content-root"
 import { createShadowStyle } from "@/components/content/lib/shadow-style"
+import {
+  findGuideAnchor,
+  findMiniGuideAnchor,
+  mountKindOf,
+  type GuideAnchor
+} from "@/components/content/sidebar/guide-dom"
+import { MiniGuideEntry } from "@/components/content/sidebar/mini-guide-entry"
 import { NestfeedSidebar } from "@/components/content/sidebar/nestfeed-sidebar"
 
 export const config: PlasmoCSConfig = {
@@ -16,38 +24,37 @@ export const config: PlasmoCSConfig = {
 
 export const getStyle = () => createShadowStyle(cssText, { hostDisplay: "block" })
 
-const HOST_ID = "nestfeed-sidebar"
-export const getShadowHostId: PlasmoGetShadowHostId = () => HOST_ID
-
-/** Mounted right after the second entry (Shorts) of the guide's first section. */
-const ANCHOR_SELECTORS = [
-  "ytd-guide-renderer ytd-guide-entry-renderer:nth-child(2)",
-  "ytd-guide-entry-renderer:nth-child(2)"
-]
-
-let pinnedAnchor: Element | null = null
+/** One host per mount point; Plasmo checks "already mounted" by host id. */
+export const getShadowHostId: PlasmoGetShadowHostId = (anchor) =>
+  mountKindOf(anchor?.element) === "mini" ? "nestfeed-mini-guide" : "nestfeed-sidebar"
 
 /**
- * Plasmo re-runs this on every DOM mutation (and every ~142ms), keyed by the
- * returned element. Pinning the first anchor found means the section is never
- * mounted twice if a different element starts matching later (YouTube
- * re-renders the guide on navigation and sign-in changes); it moves only if
- * the pinned anchor leaves the document.
+ * Plasmo re-runs the anchor lookup on every DOM mutation (and every ~142ms),
+ * keyed by the returned element. Pinning the first anchor found per mount
+ * point means a section is never mounted twice if a different element starts
+ * matching later (YouTube re-renders the guide on navigation and sign-in
+ * changes); it moves only if the pinned anchor leaves the document.
  */
-export const getInlineAnchor: PlasmoGetInlineAnchor = () => {
-  if (pinnedAnchor?.isConnected) return pinnedAnchor
-  pinnedAnchor = null
-  for (const selector of ANCHOR_SELECTORS) {
-    const element = document.querySelector(selector)
-    if (element) return (pinnedAnchor = element)
-  }
-  return null
+const pinned: Record<"guide" | "mini", GuideAnchor | null> = { guide: null, mini: null }
+
+function pin(kind: keyof typeof pinned, find: () => GuideAnchor | null) {
+  if (pinned[kind]?.element.isConnected) return pinned[kind]
+  return (pinned[kind] = find())
 }
 
-export default function SidebarContent() {
+export const getInlineAnchorList: PlasmoGetInlineAnchorList = () =>
+  [pin("guide", () => findGuideAnchor()), pin("mini", () => findMiniGuideAnchor())].filter(
+    (anchor): anchor is GuideAnchor => anchor !== null
+  )
+
+export default function SidebarContent({ anchor }: PlasmoCSUIProps) {
+  const mini = mountKindOf(anchor?.element) === "mini"
   return (
-    <ContentRoot name="sidebar" cssText={cssText} className="w-full">
-      <NestfeedSidebar />
+    <ContentRoot
+      name={mini ? "mini-guide" : "sidebar"}
+      cssText={cssText}
+      className="w-full">
+      {mini ? <MiniGuideEntry /> : <NestfeedSidebar />}
     </ContentRoot>
   )
 }

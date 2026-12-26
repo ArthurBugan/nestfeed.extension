@@ -1,34 +1,41 @@
 import * as Collapsible from "@radix-ui/react-collapsible"
-import { useQueryClient } from "@tanstack/react-query"
-import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Plus } from "lucide-react"
+import {
+  ChevronDown,
+  ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
+  ChevronUp,
+  Plus,
+  Settings2
+} from "lucide-react"
 import {
   useCallback,
   useEffect,
   useId,
-  useMemo,
+  useLayoutEffect,
+  useRef,
   useState,
   type ReactNode
 } from "react"
 
-import { useGroups } from "@/hooks/useQuery/useGroups"
-import { useUser } from "@/hooks/useQuery/useUser"
 import { cn } from "@/lib/utils"
 
-import { GROUPS_LIMIT, YOUTUBE_FONT, openDashboard } from "../lib/constants"
-import { onGroupsChanged } from "../lib/events"
-import { buildGroupTree } from "../lib/group-tree"
+import { YOUTUBE_FONT, openDashboard } from "../lib/constants"
+import { flattenGroupTree } from "../lib/group-tree"
 import { t } from "../lib/i18n"
 import { Tooltip, TooltipProvider } from "../tooltip"
-import { ExpandAllContext, GroupRow } from "./group-row"
-import {
-  EmptyGroupsRow,
-  ErrorRow,
-  SignedOutRow,
-  SkeletonRows
-} from "./sidebar-states"
+import { GroupRow } from "./group-row"
+import { sectionDividers } from "./guide-dom"
+import { EmptyGroupsRow, ErrorRow, SignedOutRow, SkeletonRows } from "./sidebar-states"
+import { ExpandedGroupsContext, useExpandedGroupsState } from "./use-expanded-groups"
+import { ChannelsContext, useSidebarData } from "./use-sidebar-data"
 import { yt } from "./yt-styles"
 
 const OPEN_STORAGE_KEY = "nestfeed:sidebar-open"
+/** Root groups shown before "Show more", like YouTube's Subscriptions list. */
+export const VISIBLE_GROUPS = 7
+/** Fired by the mini-guide entry to reveal the section once the full guide opens. */
+export const REVEAL_SECTION_EVENT = "nestfeed:sidebar-reveal"
 
 function usePersistentOpen(defaultOpen = true) {
   const [open, setOpen] = useState(() => {
@@ -50,47 +57,95 @@ function usePersistentOpen(defaultOpen = true) {
   return [open, update] as const
 }
 
-/** The "My groups" section injected into YouTube's left guide. */
+/**
+ * Dividers above/below the section so it reads as its own guide section,
+ * without doubling a line YouTube already draws on a neighbour. Recomputed
+ * when YouTube adds or removes sibling sections (sign-in, guide re-render).
+ */
+function useSectionDividers(ref: React.RefObject<HTMLElement | null>) {
+  const [dividers, setDividers] = useState({ top: true, bottom: false })
+  useLayoutEffect(() => {
+    const root = ref.current?.getRootNode()
+    const host = root instanceof ShadowRoot ? root.host : null
+    if (!host?.parentElement) return
+    const update = () =>
+      setDividers((prev) => {
+        const next = sectionDividers(host)
+        return prev.top === next.top && prev.bottom === next.bottom ? prev : next
+      })
+    update()
+    const observer = new MutationObserver(update)
+    observer.observe(host.parentElement, { childList: true })
+    return () => observer.disconnect()
+  }, [ref])
+  return dividers
+}
+
+/** The groups section injected into YouTube's left guide. */
 export function NestfeedSidebar() {
   const headingId = useId()
-  const queryClient = useQueryClient()
-  const { userData, loading: isLoadingUser } = useUser()
-  const groupsQuery = useGroups({ limit: GROUPS_LIMIT })
+  const sectionRef = useRef<HTMLElement>(null)
+  const data = useSidebarData()
+  const expanded = useExpandedGroupsState()
   const [open, setOpen] = usePersistentOpen()
-  const [expandAll, setExpandAll] = useState({ open: false, version: 0 })
+  const [showAll, setShowAll] = useState(false)
+  const dividers = useSectionDividers(sectionRef)
 
-  const tree = useMemo(
-    () => buildGroupTree(groupsQuery.data?.data),
-    [groupsQuery.data?.data]
-  )
-  const total = groupsQuery.data?.data?.length ?? 0
+  const flat = flattenGroupTree(data.tree)
+  const allIds = flat.map((group) => group.id)
 
-  // Another content script (quick-add, add-website) changed group membership.
-  useEffect(
-    () =>
-      onGroupsChanged(() => {
-        queryClient.invalidateQueries({ queryKey: ["groups"] })
-        queryClient.invalidateQueries({ queryKey: ["group"] })
-      }),
-    [queryClient]
-  )
+  // Latest values for the long-lived reveal listener.
+  const latest = useRef({ flat, expanded })
+  latest.current = { flat, expanded }
 
+  useEffect(() => {
+    const reveal = (event: Event) => {
+      setOpen(true)
+      const groupId = (event as CustomEvent<{ groupId?: string }>).detail?.groupId
+      if (groupId) {
+        // Expand the group and every ancestor so it is actually visible.
+        const { flat, expanded } = latest.current
+        const byId = new Map(flat.map((group) => [group.id, group]))
+        for (let id: string | null = groupId; id && byId.has(id); id = byId.get(id).parentId)
+          expanded.setOpen(id, true)
+        setShowAll(true)
+      }
+      setTimeout(() => {
+        const target = groupId
+          ? sectionRef.current?.querySelector(`[data-group-id="${CSS.escape(groupId)}"]`)
+          : sectionRef.current
+        target?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+      }, 250)
+    }
+    document.addEventListener(REVEAL_SECTION_EVENT, reveal)
+    return () => document.removeEventListener(REVEAL_SECTION_EVENT, reveal)
+  }, [setOpen])
+
+  const allExpanded = allIds.length > 0 && allIds.every(expanded.isOpen)
   const toggleAll = () => {
     if (!open) setOpen(true)
-    setExpandAll((prev) => ({ open: !prev.open, version: prev.version + 1 }))
+    expanded.setAll(allExpanded ? [] : allIds)
+    if (!allExpanded) setShowAll(true)
   }
 
-  const isLoading = isLoadingUser || (!!userData && groupsQuery.isPending)
-  const signedIn = !!userData
+  const visible = showAll ? data.tree : data.tree.slice(0, VISIBLE_GROUPS)
+  const hidden = data.tree.length - visible.length
 
   return (
     <TooltipProvider delayDuration={400}>
       <section
+        ref={sectionRef}
         aria-labelledby={headingId}
         style={{ fontFamily: YOUTUBE_FONT }}
-        className={cn("my-3 w-full border-y py-3", yt.border, yt.text)}>
+        className={cn(
+          "w-full p-3",
+          dividers.top && "border-t",
+          dividers.bottom && "border-b",
+          yt.border,
+          yt.text
+        )}>
         <Collapsible.Root open={open} onOpenChange={setOpen}>
-          <div className="flex h-10 items-center gap-1">
+          <div className="group/head flex h-10 items-center gap-0.5">
             <Collapsible.Trigger
               className={cn(
                 "flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[10px] px-3 text-left",
@@ -98,58 +153,74 @@ export function NestfeedSidebar() {
                 yt.pressBg,
                 yt.focus
               )}>
-              <span id={headingId} className="truncate text-base font-semibold">
+              <span id={headingId} className="truncate text-base leading-[22px] font-bold">
                 {t("sidebar_groups", "My groups")}
               </span>
               <ChevronRight
                 aria-hidden
                 className={cn(
-                  "size-4 shrink-0 transition-transform duration-200",
+                  "size-5 shrink-0 transition-transform duration-200",
                   open && "rotate-90"
                 )}
               />
-              {signedIn && total > 0 && (
-                <span className={cn("tabular-nums ml-auto text-xs", yt.textSecondary)}>
-                  {total}
-                </span>
-              )}
             </Collapsible.Trigger>
 
-            {signedIn && total > 0 && (
-              <HeaderButton
-                label={expandAll.open ? "Collapse all groups" : "Expand all groups"}
-                onClick={toggleAll}>
-                {expandAll.open ? <ChevronsDownUp /> : <ChevronsUpDown />}
-              </HeaderButton>
-            )}
-            {signedIn && (
-              <HeaderButton label="Create group" onClick={openDashboard}>
-                <Plus />
-              </HeaderButton>
+            {data.signedIn && (
+              <div className="flex items-center opacity-0 transition-opacity group-focus-within/head:opacity-100 group-hover/head:opacity-100">
+                {data.total > 0 && (
+                  <HeaderButton
+                    label={allExpanded ? "Collapse all groups" : "Expand all groups"}
+                    onClick={toggleAll}>
+                    {allExpanded ? <ChevronsDownUp /> : <ChevronsUpDown />}
+                  </HeaderButton>
+                )}
+                <HeaderButton label="Manage groups" onClick={openDashboard}>
+                  <Settings2 />
+                </HeaderButton>
+                <HeaderButton label="Create group" onClick={openDashboard}>
+                  <Plus />
+                </HeaderButton>
+              </div>
             )}
           </div>
 
           <Collapsible.Content className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-            <div className="scrollbar-thin max-h-[50vh] overflow-y-auto overscroll-contain">
-              {isLoading ? (
-                <SkeletonRows label={t("sidebar_loading", "Loading groups")} />
-              ) : !signedIn ? (
-                <SignedOutRow onSignIn={openDashboard} />
-              ) : groupsQuery.isError ? (
-                <ErrorRow
-                  title="Couldn't load your groups"
-                  onRetry={() => groupsQuery.refetch()}
-                />
-              ) : tree.length === 0 ? (
-                <EmptyGroupsRow onCreate={openDashboard} />
-              ) : (
-                <ExpandAllContext.Provider value={expandAll}>
-                  {tree.map((node) => (
+            {data.isLoading ? (
+              <SkeletonRows count={4} label={t("sidebar_loading", "Loading groups")} />
+            ) : !data.signedIn ? (
+              <SignedOutRow onSignIn={openDashboard} />
+            ) : data.isError ? (
+              <ErrorRow title="Couldn't load your groups" onRetry={data.refetch} />
+            ) : data.tree.length === 0 ? (
+              <EmptyGroupsRow onCreate={openDashboard} />
+            ) : (
+              <ChannelsContext.Provider value={data.channelsById}>
+                <ExpandedGroupsContext.Provider value={expanded}>
+                  {visible.map((node) => (
                     <GroupRow key={node.id} node={node} />
                   ))}
-                </ExpandAllContext.Provider>
-              )}
-            </div>
+                </ExpandedGroupsContext.Provider>
+                {(hidden > 0 || showAll) && data.tree.length > VISIBLE_GROUPS && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAll(!showAll)}
+                    className={cn(
+                      yt.row,
+                      "cursor-pointer",
+                      yt.hoverBg,
+                      yt.pressBg,
+                      yt.focus
+                    )}>
+                    <span className="grid size-6 shrink-0 place-items-center">
+                      {showAll ? <ChevronUp className="size-6" strokeWidth={1.5} /> : <ChevronDown className="size-6" strokeWidth={1.5} />}
+                    </span>
+                    <span className="truncate">
+                      {showAll ? "Show fewer" : `Show ${hidden} more`}
+                    </span>
+                  </button>
+                )}
+              </ChannelsContext.Provider>
+            )}
           </Collapsible.Content>
         </Collapsible.Root>
       </section>
@@ -172,12 +243,7 @@ function HeaderButton({
         type="button"
         aria-label={label}
         onClick={onClick}
-        className={cn(
-          "grid size-9 shrink-0 cursor-pointer place-items-center rounded-full [&_svg]:size-[18px]",
-          yt.hoverBg,
-          yt.pressBg,
-          yt.focus
-        )}>
+        className={cn(yt.iconButton, yt.hoverBg, yt.pressBg, yt.focus)}>
         {children}
       </button>
     </Tooltip>

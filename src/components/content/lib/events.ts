@@ -6,6 +6,12 @@
  */
 export const GROUPS_CHANGED_EVENT = "nestfeed:groups-changed"
 export const OPEN_ADD_WEBSITE_EVENT = "nestfeed:open-add-website"
+/** `detail: { groupId: string }`. Dispatched when a group's name is clicked in the guide. */
+export const OPEN_GROUP_FEED_EVENT = "nestfeed:open-group-feed"
+
+export interface OpenGroupFeedDetail {
+  groupId: string
+}
 
 export function notifyGroupsChanged() {
   document.dispatchEvent(new CustomEvent(GROUPS_CHANGED_EVENT))
