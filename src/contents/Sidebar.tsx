@@ -15,6 +15,7 @@ import {
   mountKindOf,
   type GuideAnchor
 } from "@/components/content/sidebar/guide-dom"
+import { installLinkDragTracking } from "@/components/content/sidebar/link-drag"
 import { MiniGuideEntry } from "@/components/content/sidebar/mini-guide-entry"
 import { NestfeedSidebar } from "@/components/content/sidebar/nestfeed-sidebar"
 
@@ -22,6 +23,9 @@ export const config: PlasmoCSConfig = {
   matches: ["https://youtube.com/*", "https://www.youtube.com/*"],
   all_frames: false
 }
+
+// Video cards / channel links dragged anywhere on the page can be dropped on a group.
+if (typeof document !== "undefined") installLinkDragTracking()
 
 export const createShadowRoot: PlasmoCreateShadowRoot = shadowRootFactory(cssText, {
   hostDisplay: "block"

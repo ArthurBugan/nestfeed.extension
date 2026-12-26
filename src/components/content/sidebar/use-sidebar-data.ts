@@ -24,6 +24,8 @@ export function channelsByGroupId(groups: Group[] | undefined | null): ChannelsB
   return map
 }
 
+const EMPTY_GROUPS: Group[] = []
+
 export const ChannelsContext = createContext<ChannelsById>(new Map())
 export const useGroupChannels = (groupId: string) =>
   useContext(ChannelsContext).get(groupId)
@@ -56,6 +58,8 @@ export function useSidebarData() {
     isError: signedIn && groupsQuery.isError,
     refetch: () => groupsQuery.refetch(),
     tree,
+    /** The flat list as the API returned it (drag & drop needs every field). */
+    groups: groups ?? EMPTY_GROUPS,
     total: groups?.length ?? 0,
     channelsById
   }

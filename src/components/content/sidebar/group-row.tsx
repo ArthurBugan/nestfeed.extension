@@ -12,8 +12,10 @@ import type { GroupNode } from "../lib/group-tree"
 import { t } from "../lib/i18n"
 import { iconColor } from "../lib/icons"
 import { ChannelRow } from "./channel-row"
+import { useGuideDnd } from "./guide-dnd"
 import { requestGroupFeed } from "./guide-dom"
 import { ErrorRow, SkeletonRows } from "./sidebar-states"
+import { GroupMoveMenu } from "./row-move-menu"
 import { UnreadBadge } from "./unread-badge"
 import { useExpandedGroups } from "./use-expanded-groups"
 import { useGroupChannels } from "./use-sidebar-data"
@@ -71,9 +73,47 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
 
   const countLabel = t("sidebar_channel_count", "$1 channels", [String(node.channelCount)])
 
+  // Drag & drop (reorder / nest / drop channels and links) when inside the guide section.
+  const dnd = useGuideDnd()
+  const dropHere = dnd?.indicator?.targetId === node.id ? dnd.indicator : null
+  const dragging = dnd?.item?.kind === "group" && dnd.item.id === node.id
+  const busy = dnd?.busyGroupId === node.id
+  const dragProps = dnd?.groupRowProps({
+    id: node.id,
+    name: node.name,
+    open,
+    expandable,
+    expand: () => setOpen(true)
+  })
+
   return (
     <Collapsible.Root open={open} onOpenChange={setOpen}>
-      <div className="group/row relative" title={node.name} data-group-id={node.id}>
+      <div
+        className={cn(
+          "group/row relative rounded-[10px]",
+          dragging && "opacity-40",
+          busy && "animate-pulse",
+          dropHere?.position === "inside" &&
+            // Outline, not ring: Tailwind's ring needs @property defaults that shadow roots ignore.
+            "bg-(--nf-yt-hover) outline-2 -outline-offset-2 outline-solid outline-(--nf-yt-cta)"
+        )}
+        title={node.name}
+        data-group-id={node.id}
+        data-drop={dropHere?.position}
+        aria-busy={busy || undefined}
+        {...dragProps}>
+        {dropHere && dropHere.position !== "inside" && (
+          <span
+            aria-hidden
+            data-drop-line={dropHere.position}
+            className="pointer-events-none absolute right-2 z-10 h-0.5 rounded-full bg-(--nf-yt-cta)"
+            style={{
+              left: 12 + depth * 16,
+              ...(dropHere.position === "before" ? { top: -1 } : { bottom: -1 })
+            }}>
+            <span className="absolute -top-[3px] -left-1 size-2 rounded-full border-2 border-(--nf-yt-cta) bg-[var(--yt-spec-base-background,transparent)]" />
+          </span>
+        )}
         <button
           type="button"
           onClick={openFeed}
@@ -83,10 +123,18 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
             "cursor-pointer",
             // Room for the count, or for the chevron when it is showing.
             open
-              ? hasUnread ? "pr-[76px]" : "pr-11"
+              ? cn(
+                  hasUnread ? "pr-[76px]" : "pr-11",
+                  // Move… button next to the chevron.
+                  dnd && "group-focus-within/row:pr-[76px] group-hover/row:pr-[76px]"
+                )
               : cn(
                   hasUnread ? "pr-12" : node.channelCount > 0 ? "pr-9" : "pr-3",
-                  expandable && "group-focus-within/row:pr-11 group-hover/row:pr-11"
+                  dnd
+                    ? expandable
+                      ? "group-focus-within/row:pr-[76px] group-hover/row:pr-[76px]"
+                      : "group-focus-within/row:pr-11 group-hover/row:pr-11"
+                    : expandable && "group-focus-within/row:pr-11 group-hover/row:pr-11"
                 ),
             yt.text,
             yt.hoverBg,
@@ -105,8 +153,11 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
             className={cn(
               "pointer-events-none absolute inset-y-0",
               open
-                ? "right-11"
-                : cn("right-3 transition-opacity", expandable && "group-focus-within/row:opacity-0 group-hover/row:opacity-0")
+                ? cn("right-11 transition-opacity", dnd && "group-focus-within/row:opacity-0 group-hover/row:opacity-0")
+                : cn(
+                    "right-3 transition-opacity",
+                    (expandable || dnd) && "group-focus-within/row:opacity-0 group-hover/row:opacity-0"
+                  )
             )}
           />
         )}
@@ -121,6 +172,11 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
             {compactCount(node.channelCount)}
           </span>
         )}
+
+        <GroupMoveMenu
+          group={{ id: node.id, name: node.name }}
+          className={expandable ? "right-9" : "right-1"}
+        />
 
         {expandable && (
           <Collapsible.Trigger
@@ -156,7 +212,12 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
           <ErrorRow title="Couldn't load channels" depth={depth + 1} onRetry={retry} />
         ) : channels.length > 0 ? (
           channels.map((channel) => (
-            <ChannelRow key={channel.id} channel={channel} depth={depth + 1} />
+            <ChannelRow
+              key={channel.id}
+              channel={channel}
+              depth={depth + 1}
+              group={{ id: node.id, name: node.name }}
+            />
           ))
         ) : null}
       </Collapsible.Content>

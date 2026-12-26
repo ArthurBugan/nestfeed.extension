@@ -21,10 +21,12 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { cn } from "@/lib/utils"
 
+import { useTreeDnd } from "../dnd/tree-dnd"
 import { GroupChannels } from "./group-channels"
 import { GroupIcon } from "./group-icon"
 import type { GroupNode, PanelGroup } from "./lib/group-tree"
 import { groupDashboardUrl, openExternal } from "./lib/links"
+import { GroupMoveItems } from "./move-menu-items"
 import { usePanelActions } from "./panel-actions"
 
 const INDENT_PX = 14
@@ -35,6 +37,8 @@ interface GroupTreeItemProps {
   onToggle: (id: string) => void
   /** Secondary line, e.g. the parent path in search results. */
   subtitle?: string
+  /** Drag & drop (off in flat search results, where reordering means nothing). */
+  draggable?: boolean
 }
 
 /**
@@ -45,22 +49,56 @@ export function GroupTreeItem({
   group,
   expanded,
   onToggle,
-  subtitle
+  subtitle,
+  draggable = true
 }: GroupTreeItemProps) {
   const isOpen = expanded.has(group.id)
   const depth = group.depth ?? 0
   const children = group.children ?? []
   const contentIndent = { paddingLeft: depth * INDENT_PX + 22 }
 
+  const dnd = useTreeDnd()
+  const dropHere = dnd?.indicator?.targetId === group.id ? dnd.indicator : null
+  const dragging = dnd?.item?.kind === "group" && dnd.item.id === group.id
+  const dragProps =
+    draggable && dnd
+      ? dnd.groupRowProps({
+          id: group.id,
+          name: group.name,
+          open: isOpen,
+          expandable: true,
+          expand: () => !isOpen && onToggle(group.id)
+        })
+      : undefined
+
   return (
     <li>
       <Collapsible open={isOpen} onOpenChange={() => onToggle(group.id)}>
         <div
+          {...dragProps}
+          data-group-id={group.id}
+          data-drop={dropHere?.position}
           className={cn(
             "group/row relative flex items-center rounded-md transition-colors",
             "hover:bg-accent/60",
-            isOpen && "bg-accent/40"
+            isOpen && "bg-accent/40",
+            dragging && "opacity-40",
+            dnd?.busyGroupId === group.id && "animate-pulse",
+            dropHere?.position === "inside" &&
+              "bg-primary/10 outline-2 -outline-offset-2 outline-solid outline-primary"
           )}>
+          {dropHere && dropHere.position !== "inside" && (
+            <span
+              aria-hidden
+              data-drop-line={dropHere.position}
+              className="pointer-events-none absolute right-1 z-10 h-0.5 rounded-full bg-primary"
+              style={{
+                left: depth * INDENT_PX + 6,
+                ...(dropHere.position === "before" ? { top: -1 } : { bottom: -1 })
+              }}>
+              <span className="absolute -left-1 -top-[3px] size-2 rounded-full border-2 border-primary bg-background" />
+            </span>
+          )}
           <CollapsibleTrigger
             className="flex min-w-0 flex-1 items-center gap-2 rounded-md py-1.5 pr-16 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             style={{ paddingLeft: depth * INDENT_PX + 6 }}>
@@ -151,6 +189,8 @@ function GroupMenu({ group }: { group: PanelGroup }) {
           <ExternalLink />
           Open in Nestfeed
         </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <GroupMoveItems groupId={group.id} />
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onSelect={() => deleteGroup(group)}>
           <Trash2 />

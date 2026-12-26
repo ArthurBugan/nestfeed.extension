@@ -7,6 +7,8 @@ import { ChannelAvatar } from "../channel-avatar"
 import { useYouTubeLocation } from "../hooks/use-youtube-location"
 import { getChannelHref } from "../lib/channel-url"
 import { isSameChannel, parseChannelIdentity } from "../lib/youtube"
+import { useGuideDnd } from "./guide-dnd"
+import { ChannelMoveMenu } from "./row-move-menu"
 import { rowIndent, yt } from "./yt-styles"
 
 /** True when the current page is this channel (its home, videos, about…). */
@@ -21,11 +23,33 @@ function useIsCurrentChannel(channel: Channel, external: boolean) {
   }, [href, external, channel.url, channel.channelId])
 }
 
-/** A channel inside an expanded group, styled like a guide subscription entry. */
-export function ChannelRow({ channel, depth = 1 }: { channel: Channel; depth?: number }) {
+/**
+ * A channel inside an expanded group, styled like a guide subscription entry.
+ * Inside the guide section (with its group known) it can be dragged to
+ * another group, or moved/copied from its "Move…" menu.
+ */
+export function ChannelRow({
+  channel,
+  depth = 1,
+  group
+}: {
+  channel: Channel
+  depth?: number
+  group?: { id: string; name: string }
+}) {
   const { href, external } = getChannelHref(channel)
   const current = useIsCurrentChannel(channel, external)
-  return (
+  const dnd = useGuideDnd()
+  const record = {
+    id: channel.id,
+    name: channel.name,
+    channelId: channel.channelId,
+    url: channel.url,
+    thumbnail: channel.thumbnail,
+    contentType: channel.contentType
+  }
+  const movable = !!dnd && !!group
+  const link = (
     <a
       href={href}
       title={channel.name}
@@ -33,12 +57,15 @@ export function ChannelRow({ channel, depth = 1 }: { channel: Channel; depth?: n
       aria-current={current ? "page" : undefined}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       style={rowIndent(depth)}
+      {...(movable ? dnd.channelDragProps(record, group) : {})}
       className={cn(
         yt.row,
         yt.text,
         yt.hoverBg,
         yt.pressBg,
         yt.focus,
+        movable && "group-focus-within/row:pr-11 group-hover/row:pr-11",
+        dnd?.item?.kind === "channel" && dnd.item.record.id === channel.id && "opacity-40",
         current && cn(yt.activeBg, "font-medium")
       )}>
       <ChannelAvatar
@@ -48,5 +75,12 @@ export function ChannelRow({ channel, depth = 1 }: { channel: Channel; depth?: n
       />
       <span className="min-w-0 flex-1 truncate">{channel.name}</span>
     </a>
+  )
+  if (!movable) return link
+  return (
+    <div className="group/row relative">
+      {link}
+      <ChannelMoveMenu channel={record} from={group} className="right-1" />
+    </div>
   )
 }

@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { cn, getChannelUrl } from "@/lib/utils"
 
+import { useTreeDnd } from "../dnd/tree-dnd"
+import { ChannelMoveItems } from "./move-menu-items"
 import { usePanelActions } from "./panel-actions"
 
 export interface ChannelRowData {
@@ -22,6 +24,8 @@ export interface ChannelRowData {
   contentType?: string
   groupId?: string
   groupName?: string
+  /** YouTube "UC…" id or handle (used to spot duplicates when moving). */
+  channelId?: string
 }
 
 const TYPE_LABEL: Record<string, string> = {
@@ -44,6 +48,22 @@ export function ChannelRow({
   const href = getChannelUrl(channel.contentType, channel.url)
   const typeLabel = channel.contentType ? TYPE_LABEL[channel.contentType] : ""
   const subtitle = showGroup ? channel.groupName : undefined
+  const dnd = useTreeDnd()
+  const record = {
+    id: channel.id,
+    name: channel.name,
+    channelId: channel.channelId,
+    url: channel.url,
+    thumbnail: channel.thumbnail,
+    contentType: channel.contentType
+  }
+  const movable = !!dnd && !!channel.groupId && !showGroup
+  const fromGroup = movable
+    ? {
+        id: channel.groupId,
+        name: dnd.groups.find((g) => String(g.id) === channel.groupId)?.name ?? "group"
+      }
+    : null
 
   const copyLink = async () => {
     try {
@@ -55,8 +75,14 @@ export function ChannelRow({
   }
 
   return (
-    <li className={cn("group/channel relative flex items-center", className)}>
+    <li
+      className={cn(
+        "group/channel relative flex items-center",
+        dnd?.item?.kind === "channel" && dnd.item.record.id === channel.id && "opacity-40",
+        className
+      )}>
       <a
+        {...(fromGroup ? dnd.channelDragProps(record, fromGroup) : {})}
         href={href}
         target="_blank"
         rel="noopener noreferrer"
@@ -105,6 +131,12 @@ export function ChannelRow({
             <Copy />
             Copy link
           </DropdownMenuItem>
+          {movable && (
+            <>
+              <DropdownMenuSeparator />
+              <ChannelMoveItems channel={record} groupId={channel.groupId} />
+            </>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"

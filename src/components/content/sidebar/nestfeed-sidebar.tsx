@@ -5,6 +5,7 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
   ChevronUp,
+  MousePointerClick,
   Plus,
   Settings2
 } from "lucide-react"
@@ -25,8 +26,10 @@ import { flattenGroupTree } from "../lib/group-tree"
 import { t } from "../lib/i18n"
 import { Tooltip, TooltipProvider } from "../tooltip"
 import { GroupRow } from "./group-row"
+import { GuideDndProvider } from "./guide-dnd"
 import { sectionDividers } from "./guide-dom"
 import { EmptyGroupsRow, ErrorRow, SignedOutRow, SkeletonRows } from "./sidebar-states"
+import { isLinkDrag, useLinkDragActive } from "./link-drag"
 import { ExpandedGroupsContext, useExpandedGroupsState } from "./use-expanded-groups"
 import { ChannelsContext, useSidebarData } from "./use-sidebar-data"
 import { yt } from "./yt-styles"
@@ -87,8 +90,13 @@ export function NestfeedSidebar() {
   const sectionRef = useRef<HTMLElement>(null)
   const data = useSidebarData()
   const expanded = useExpandedGroupsState()
-  const [open, setOpen] = usePersistentOpen()
-  const [showAll, setShowAll] = useState(false)
+  const [storedOpen, setOpen] = usePersistentOpen()
+  const [storedShowAll, setShowAll] = useState(false)
+  // While a YouTube link (video card, channel, link from another tab) is
+  // dragged, the section opens with every group showing, as a drop target.
+  const linkDrag = useLinkDragActive() && data.signedIn && data.tree.length > 0
+  const open = storedOpen || linkDrag
+  const showAll = storedShowAll || linkDrag
   const dividers = useSectionDividers(sectionRef)
 
   const flat = flattenGroupTree(data.tree)
@@ -136,11 +144,21 @@ export function NestfeedSidebar() {
       <section
         ref={sectionRef}
         aria-labelledby={headingId}
+        onDragOver={(event) => {
+          // Dropping a link between rows would make the browser navigate to it.
+          if (!isLinkDrag(event.dataTransfer.types)) return
+          event.preventDefault()
+          event.dataTransfer.dropEffect = "none"
+        }}
+        onDrop={(event) => {
+          if (isLinkDrag(event.dataTransfer.types)) event.preventDefault()
+        }}
         style={{ fontFamily: YOUTUBE_FONT }}
         className={cn(
           "w-full p-3",
           dividers.top && "border-t",
           dividers.bottom && "border-b",
+          linkDrag && "rounded-xl outline-2 -outline-offset-2 outline-dashed outline-(--nf-yt-cta)",
           yt.border,
           yt.text
         )}>
@@ -153,9 +171,20 @@ export function NestfeedSidebar() {
                 yt.pressBg,
                 yt.focus
               )}>
-              <span id={headingId} className="truncate text-base leading-[22px] font-bold">
+              <span
+                id={headingId}
+                className={cn("truncate text-base leading-[22px] font-bold", linkDrag && "shrink-0")}>
                 {t("sidebar_groups", "My groups")}
               </span>
+              {linkDrag && (
+                // In the heading, not above the rows: the rows must not move under the pointer.
+                <span
+                  data-drop-hint=""
+                  className="flex min-w-0 items-center gap-1 text-xs font-medium text-(--nf-yt-cta)">
+                  <MousePointerClick aria-hidden className="size-4 shrink-0" />
+                  <span className="truncate">{t("sidebar_drop_hint", "Drop on a group")}</span>
+                </span>
+              )}
               <ChevronRight
                 aria-hidden
                 className={cn(
@@ -165,7 +194,7 @@ export function NestfeedSidebar() {
               />
             </Collapsible.Trigger>
 
-            {data.signedIn && (
+            {data.signedIn && !linkDrag && (
               <div className="flex items-center opacity-0 transition-opacity group-focus-within/head:opacity-100 group-hover/head:opacity-100">
                 {data.total > 0 && (
                   <HeaderButton
@@ -196,9 +225,11 @@ export function NestfeedSidebar() {
             ) : (
               <ChannelsContext.Provider value={data.channelsById}>
                 <ExpandedGroupsContext.Provider value={expanded}>
-                  {visible.map((node) => (
-                    <GroupRow key={node.id} node={node} />
-                  ))}
+                  <GuideDndProvider groups={data.groups} onDropped={() => setOpen(true)}>
+                    {visible.map((node) => (
+                      <GroupRow key={node.id} node={node} />
+                    ))}
+                  </GuideDndProvider>
                 </ExpandedGroupsContext.Provider>
                 {(hidden > 0 || showAll) && data.tree.length > VISIBLE_GROUPS && (
                   <button

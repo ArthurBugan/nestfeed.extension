@@ -22,6 +22,8 @@ import { useDeleteChannelMutation } from "@/hooks/useQuery/useChannels"
 import { useDeleteGroup, useGroups } from "@/hooks/useQuery/useGroups"
 import { queryKeys } from "@/hooks/utils/queryKeys"
 
+import { TreeDndProvider } from "../dnd/tree-dnd"
+import type { MoveNotice } from "../dnd/use-group-moves"
 import { AddPageDialog } from "./add-page-dialog"
 import { ChannelSearchResults } from "./channel-search-results"
 import { ConfirmDialog } from "./confirm-dialog"
@@ -51,6 +53,18 @@ import { GroupListSkeleton } from "./skeletons"
 /** Same params as before the redesign, so the cache key stays stable. */
 const GROUPS_PARAMS = { limit: 100 }
 const MIN_CHANNEL_QUERY = 2
+const EMPTY: never[] = []
+
+/** Drag & drop / "Move…" results as sonner toasts, with Undo. */
+function notifyMove({ variant, title, description, undo }: MoveNotice) {
+  const options = {
+    description,
+    action: undo ? { label: "Undo", onClick: undo } : undefined
+  }
+  if (variant === "error") toast.error(title, options)
+  else if (variant === "success") toast.success(title, options)
+  else toast(title, options)
+}
 
 /** Signed-in main view: search, group tree, add page and destructive flows. */
 export function GroupsView() {
@@ -188,6 +202,7 @@ export function GroupsView() {
                     key={group.id}
                     group={group}
                     subtitle={getParentPath(group, groups) || undefined}
+                    draggable={false}
                     expanded={expanded}
                     onToggle={toggle}
                   />
@@ -256,6 +271,7 @@ export function GroupsView() {
 
   return (
     <PanelActionsProvider value={actions}>
+      <TreeDndProvider groups={groupsQuery.data?.data ?? EMPTY} notify={notifyMove}>
       <div className="flex items-center gap-2 px-3 pb-2 pt-3">
         <div className="relative min-w-0 flex-1">
           <Search
@@ -344,6 +360,7 @@ export function GroupsView() {
         onConfirm={confirmRemoveChannel}
         pending={deleteChannel.isPending}
       />
+      </TreeDndProvider>
     </PanelActionsProvider>
   )
 }
