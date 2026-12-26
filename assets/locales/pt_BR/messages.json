@@ -36,13 +36,13 @@
     "message": "pt-BR"
   },
   "extensionName": {
-    "message": "Nestfeed Youtube Organize"
+    "message": "Nestfeed – Organizador de canais para YouTube™"
   },
   "extensionShortName": {
-    "message": "Nestfeed YT Organize"
+    "message": "Nestfeed – Organizar Canais"
   },
   "extensionDescription": {
-    "message": "Organize seus canais do YouTube em grupos e listas. Acesse-os pela barra lateral do YouTube e pelo Crunchyroll."
+    "message": "Organize suas inscrições do YouTube em grupos e pastas. Feed por grupo, vídeos novos na barra lateral e \"Adicionar ao grupo\"."
   },
   "commandOpenPalette": {
     "message": "Abrir a paleta de comandos do Nestfeed no YouTube"

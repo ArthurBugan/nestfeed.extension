@@ -44,15 +44,15 @@
     "description": "BCP 47 language tag of this translation, used for plural rules and number formatting. Do not translate; set to the locale's own tag."
   },
   "extensionName": {
-    "message": "Nestfeed Youtube Organize",
+    "message": "Nestfeed – Subscription Organizer for YouTube™",
     "description": "Extension name shown in the browser and stores. Keep the product name \"Nestfeed\"."
   },
   "extensionShortName": {
-    "message": "Nestfeed YT Organize",
+    "message": "Nestfeed – Channel Organizer",
     "description": "Short extension name (Safari)."
   },
   "extensionDescription": {
-    "message": "Organize your YouTube channels into groups and lists. Access them from the YouTube sidebar and Crunchyroll.",
+    "message": "Organize YouTube subscriptions into groups and folders. Group feeds, new-video counts in the sidebar and one-click Add to group.",
     "description": "Extension description shown in the browser and stores."
   },
   "commandOpenPalette": {
