@@ -23,8 +23,11 @@ import { compactCount, rowIndent, yt } from "./yt-styles"
  * (`include=channels`); when the API did not include them, fall back to
  * fetching just this group the first time it is opened.
  */
-function useChannels(groupId: string, open: boolean) {
-  const fromList = useGroupChannels(groupId)
+function useChannels(groupId: string, open: boolean, channelCount: number) {
+  const listed = useGroupChannels(groupId)
+  // Trust the count over an empty embedded list: the list endpoint may omit
+  // some channels, and an expanded group that shows nothing looks broken.
+  const fromList = listed && listed.length === 0 && channelCount > 0 ? undefined : listed
   const query = useQuery({
     queryKey: queryKeys.group(groupId),
     queryFn: () => getGroup(groupId),
@@ -55,7 +58,7 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
     node.children.length > 0 || node.channelCount > 0 || (fromList?.length ?? 0) > 0
   const open = expandable && expanded.isOpen(node.id)
   const setOpen = (next: boolean) => expanded.setOpen(node.id, next)
-  const { channels, isPending, isError, retry } = useChannels(node.id, open)
+  const { channels, isPending, isError, retry } = useChannels(node.id, open, node.channelCount)
 
   const openFeed = () => {
     // Until a feed listener handles the event, the row still does something useful.

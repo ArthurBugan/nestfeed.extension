@@ -205,6 +205,16 @@ describe("GroupRow", () => {
 		expect(screen.queryByText("Veritasium")).toBeNull();
 	});
 
+	it("fetches the group when the list embeds no channels but the count says it has some", async () => {
+		const fetchMock = mockFetch(() =>
+			jsonResponse({ data: { ...groups[0], channels: [channel("c7", "Veritasium")] } }),
+		);
+		renderRow(new Map([["g1", []]]));
+		fireEvent.click(screen.getByRole("button", { name: "Expand Science & Technology" }));
+		expect(await screen.findByText("Veritasium")).toBeTruthy();
+		expect(String(fetchMock.mock.calls[0][0])).toContain("/api/v2/groups/g1");
+	});
+
 	it("an empty group has no chevron and ignores a stale expanded state", () => {
 		localStorage.setItem("nestfeed:sidebar-expanded", JSON.stringify(["e1"]));
 		const empty: Group[] = [{ id: "e1", name: "Useful links", channelCount: 0, createdAt: "", updatedAt: "" }];
