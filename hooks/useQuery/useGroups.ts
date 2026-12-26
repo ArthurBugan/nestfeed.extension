@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type ApiResponse, apiClient } from "@/hooks/api/api-client"
 import { queryKeys } from "@/hooks/utils/queryKeys"
+import { groupsQueryFn } from "@/core/snapshot/query-sync"
 import type { Pagination } from "./types"
 
 // Types for groups
@@ -86,7 +87,9 @@ export function useGroups(params?: {
 }) {
   return useQuery({
     queryKey: ["groups", params],
-    queryFn: () => getGroups(params),
+    // The first page of 100 groups comes from the shared background snapshot
+    // when the client is synced (see src/core/snapshot/query-sync.ts).
+    queryFn: (context) => groupsQueryFn(context, params, () => getGroups(params)),
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000 // 10 minutes
   })

@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
 import { apiClient } from "@/hooks/api/api-client"
 
+import { userQueryFn } from "@/core/snapshot/query-sync"
+
 export interface User {
   id: string
   email: string
@@ -15,9 +17,9 @@ export const useUser = () => {
     refetch
   } = useQuery({
     queryKey: ["user"],
-    queryFn: async () => {
-      return await apiClient.get<User>("/me")
-    },
+    // From the shared background snapshot when the client is synced
+    // (`null` = signed out), otherwise straight from the API.
+    queryFn: (context) => userQueryFn(context, () => apiClient.get<User>("/me")),
     retry: false,
     staleTime: Infinity
   })

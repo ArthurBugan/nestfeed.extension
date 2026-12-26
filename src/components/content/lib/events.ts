@@ -1,8 +1,12 @@
 /**
  * All of the extension's content scripts on a page share one isolated world
- * (and therefore `document`), but each Plasmo entry bundles its own
- * QueryClient. These DOM events keep them in sync: e.g. adding a channel from
- * the quick-add button refreshes the counts in the sidebar.
+ * (and therefore `document`). These DOM events keep them in sync: e.g. adding
+ * a channel from the quick-add button refreshes the counts in the sidebar.
+ *
+ * User + groups now come from the background snapshot (src/core/snapshot),
+ * which every script and tab follows through chrome.storage.onChanged; the
+ * invalidations these events trigger simply ask the background for a forced
+ * refresh, so they are a same-page fallback rather than the sync mechanism.
  */
 export const GROUPS_CHANGED_EVENT = "nestfeed:groups-changed"
 export const OPEN_ADD_WEBSITE_EVENT = "nestfeed:open-add-website"

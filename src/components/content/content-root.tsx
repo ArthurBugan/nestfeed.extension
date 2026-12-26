@@ -1,12 +1,18 @@
 import { QueryClientProvider } from "@tanstack/react-query"
 import { createContext, useContext, type ReactNode } from "react"
 
+import { installSnapshotSync } from "@/core/snapshot/query-sync"
 import { queryClient } from "@/hooks/utils/queryClient"
 import { cn } from "@/lib/utils"
 
 import { useHostDarkMode } from "./hooks/use-host-dark-mode"
 import { useOverlayRoot } from "./hooks/use-overlay-root"
 import { ToastProvider } from "./toast"
+
+// User + groups come from the background's shared snapshot (rendered from
+// chrome.storage at once, kept in sync across scripts and tabs). Idempotent:
+// Parcel may hand every content script the same QueryClient module.
+installSnapshotSync(queryClient)
 
 interface ContentContextValue {
   dark: boolean

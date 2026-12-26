@@ -30,8 +30,11 @@ import {
   CardTitle
 } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { installSnapshotSync } from "@/core/snapshot/query-sync"
 import { useUser } from "@/hooks/useQuery/useUser"
 import { queryClient } from "@/hooks/utils/queryClient"
+
+installSnapshotSync(queryClient)
 
 /** chrome.i18n with an English fallback (the API is missing in some hosts). */
 function t(key: string, fallback: string) {
