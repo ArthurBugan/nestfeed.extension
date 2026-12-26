@@ -117,5 +117,6 @@
     "lmdb",
     "msgpackr-extract",
     "sharp"
-  ]
+  ],
+  "packageManager": "bun@1.5.0"
 }
