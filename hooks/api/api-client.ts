@@ -26,15 +26,20 @@ class ApiClient {
 		endpoint: string,
 		options: RequestInit = {},
 	): Promise<T> {
-		const url = `${this.baseURL}${endpoint}`;
+		const path = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+		const url = `${this.baseURL.replace(/\/+$/, "")}${path}`;
+
+		const headers: Record<string, string> = {
+			...this.defaultHeaders,
+			...(options.headers as Record<string, string>),
+		};
+		// Let the browser set multipart Content-Type (with its boundary).
+		if (options.body instanceof FormData) delete headers["Content-Type"];
 
 		const config: RequestInit = {
 			...options,
 			credentials: "include",
-			headers: {
-				...this.defaultHeaders,
-				...options.headers,
-			},
+			headers,
 		};
 
 		try {
@@ -43,9 +48,6 @@ class ApiClient {
 				if (!response.ok) {
 					if (response.status === 401) {
 						toast.error("Session expired. Please log in again.");
-						setTimeout(() => {
-							throw new Error("Unauthorized"); // Stop further processing
-						}, 3000)
 					}
 					const errorData = await response.json().catch(() => ({
 						message: "An error occurred",
@@ -79,16 +81,17 @@ class ApiClient {
 			endpoint: string,
 			params?: Record<string, string | number | boolean | undefined>,
 		): Promise<T> {
-		const url = new URL(endpoint, this.baseURL);
+		const search = new URLSearchParams();
 		if (params) {
 			Object.entries(params).forEach(([key, value]) => {
 				if (value !== undefined) {
-					url.searchParams.append(key, value.toString());
+					search.append(key, value.toString());
 				}
 			});
 		}
+		const query = search.toString();
 
-		return this.request<T>(url.pathname + url.search);
+		return this.request<T>(query ? `${endpoint}?${query}` : endpoint);
 	}
 
 	// POST request
@@ -102,9 +105,6 @@ class ApiClient {
 	async postFormData<T>(endpoint: string, data?: FormData): Promise<T> {
 		return this.request<T>(endpoint, {
 			method: "POST",
-			headers: {
-				"Content-Type": "multipart/form-data",
-			},
 			body: data,
 		});
 	}

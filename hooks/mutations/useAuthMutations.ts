@@ -100,7 +100,6 @@ export const useLoginMutation = () => {
     },
     onError: (error) => {
       console.error("Login failed:", error)
-      throw error // Re-throw to let component handle the error
     }
   })
 }
@@ -114,7 +113,6 @@ export const useRegisterMutation = () => {
     },
     onError: (error) => {
       console.error("Registration failed:", error)
-      throw error // Re-throw to let component handle the error
     }
   })
 }
@@ -128,7 +126,6 @@ export const useForgotPasswordMutation = () => {
     },
     onError: (error) => {
       console.error("Forgot password request failed:", error)
-      throw error // Re-throw to let component handle the error
     }
   })
 }
@@ -160,7 +157,6 @@ export const useConfirmSubscriptionMutation = () => {
     },
     onError: (error) => {
       console.error("Subscription confirmation failed:", error)
-      throw error // Re-throw to let component handle the error
     }
   })
 }
