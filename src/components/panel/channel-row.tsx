@@ -15,6 +15,7 @@ import { cn, getChannelUrl } from "@/lib/utils"
 import { useTreeDnd } from "../dnd/tree-dnd"
 import { ChannelMoveItems } from "./move-menu-items"
 import { usePanelActions } from "./panel-actions"
+import { t, type MessageKey } from "@/lib/i18n"
 
 export interface ChannelRowData {
   id: string
@@ -28,10 +29,10 @@ export interface ChannelRowData {
   channelId?: string
 }
 
-const TYPE_LABEL: Record<string, string> = {
-  youtube: "YouTube",
-  anime: "Crunchyroll",
-  website: "Website"
+const TYPE_LABEL: Record<string, MessageKey> = {
+  youtube: "channelTypeYoutube",
+  anime: "channelTypeAnime",
+  website: "channelTypeWebsite"
 }
 
 /** A channel/page inside a group: opens in a new tab, with a small menu. */
@@ -46,7 +47,8 @@ export function ChannelRow({
 }) {
   const { removeChannel } = usePanelActions()
   const href = getChannelUrl(channel.contentType, channel.url)
-  const typeLabel = channel.contentType ? TYPE_LABEL[channel.contentType] : ""
+  const typeKey = channel.contentType ? TYPE_LABEL[channel.contentType] : undefined
+  const typeLabel = typeKey ? t(typeKey) : ""
   const subtitle = showGroup ? channel.groupName : undefined
   const dnd = useTreeDnd()
   const record = {
@@ -61,16 +63,16 @@ export function ChannelRow({
   const fromGroup = movable
     ? {
         id: channel.groupId,
-        name: dnd.groups.find((g) => String(g.id) === channel.groupId)?.name ?? "group"
+        name: dnd.groups.find((g) => String(g.id) === channel.groupId)?.name ?? t("commonGroupFallback")
       }
     : null
 
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(href)
-      toast.success("Link copied")
+      toast.success(t("channelLinkCopied"))
     } catch {
-      toast.error("Couldn't copy the link")
+      toast.error(t("channelCopyLinkError"))
     }
   }
 
@@ -107,7 +109,7 @@ export function ChannelRow({
           )}
         </span>
         <span className="sr-only">
-          {typeLabel ? `(${typeLabel}, opens in a new tab)` : "(opens in a new tab)"}
+          {typeLabel ? t("channelOpensInNewTabTyped", typeLabel) : t("channelOpensInNewTab")}
         </span>
       </a>
       <DropdownMenu>
@@ -115,7 +117,7 @@ export function ChannelRow({
           <Button
             variant="ghost"
             size="icon-xs"
-            aria-label={`More actions for ${channel.name}`}
+            aria-label={t("channelMoreActions", channel.name)}
             className="absolute right-1 text-muted-foreground opacity-0 transition-opacity group-hover/channel:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100">
             <Ellipsis />
           </Button>
@@ -124,12 +126,12 @@ export function ChannelRow({
           <DropdownMenuItem asChild>
             <a href={href} target="_blank" rel="noopener noreferrer">
               <ExternalLink />
-              Open in new tab
+              {t("channelOpenInNewTab")}
             </a>
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={copyLink}>
             <Copy />
-            Copy link
+            {t("channelCopyLink")}
           </DropdownMenuItem>
           {movable && (
             <>
@@ -148,7 +150,7 @@ export function ChannelRow({
               })
             }>
             <Trash2 />
-            Remove from group
+            {t("channelRemoveFromGroup")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

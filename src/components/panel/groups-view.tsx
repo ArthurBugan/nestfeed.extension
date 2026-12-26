@@ -21,6 +21,7 @@ import {
 import { useDeleteChannelMutation } from "@/hooks/useQuery/useChannels"
 import { useDeleteGroup, useGroups } from "@/hooks/useQuery/useGroups"
 import { queryKeys } from "@/hooks/utils/queryKeys"
+import { t, tp } from "@/lib/i18n"
 
 import { TreeDndProvider } from "../dnd/tree-dnd"
 import type { MoveNotice } from "../dnd/use-group-moves"
@@ -59,7 +60,7 @@ const EMPTY: never[] = []
 function notifyMove({ variant, title, description, undo }: MoveNotice) {
   const options = {
     description,
-    action: undo ? { label: "Undo", onClick: undo } : undefined
+    action: undo ? { label: t("commonUndo"), onClick: undo } : undefined
   }
   if (variant === "error") toast.error(title, options)
   else if (variant === "success") toast.success(title, options)
@@ -120,12 +121,12 @@ export function GroupsView() {
     const { id, name } = groupToDelete
     deleteGroup.mutate(id, {
       onSuccess: () => {
-        toast.success("Group deleted", { description: `“${name}” was deleted.` })
+        toast.success(t("panelGroupDeleted"), { description: t("panelGroupDeletedDescription", name) })
         setGroupToDelete(null)
       },
       onError: (error) => {
-        toast.error("Couldn't delete the group", {
-          description: getErrorMessage(error, "Please try again.")
+        toast.error(t("panelDeleteGroupError"), {
+          description: getErrorMessage(error, t("commonPleaseTryAgain"))
         })
       }
     })
@@ -140,12 +141,12 @@ export function GroupsView() {
         onSuccess: () => {
           if (groupId)
             queryClient.invalidateQueries({ queryKey: queryKeys.group(groupId) })
-          toast.success("Removed from group", { description: name })
+          toast.success(t("panelRemovedFromGroup"), { description: name })
           setChannelToRemove(null)
         },
         onError: (error) => {
-          toast.error("Couldn't remove the channel", {
-            description: getErrorMessage(error, "Please try again.")
+          toast.error(t("panelRemoveChannelError"), {
+            description: getErrorMessage(error, t("commonPleaseTryAgain"))
           })
         }
       }
@@ -159,11 +160,8 @@ export function GroupsView() {
       return (
         <div className="p-3">
           <ErrorState
-            title="Couldn't load your groups"
-            description={getErrorMessage(
-              groupsQuery.error,
-              "Check your connection and try again."
-            )}
+            title={t("commonGroupsLoadError")}
+            description={getErrorMessage(groupsQuery.error, t("commonCheckConnection"))}
             onRetry={() => groupsQuery.refetch()}
             retrying={groupsQuery.isFetching}
           />
@@ -175,12 +173,12 @@ export function GroupsView() {
       return (
         <EmptyState
           icon={FolderKanban}
-          title="No groups yet"
-          description="Create a group on Nestfeed to organize your channels, then find them here."
+          title={t("commonNoGroupsYet")}
+          description={t("panelNoGroupsDescription")}
           action={
             <Button size="sm" onClick={() => openExternal(NEW_GROUP_URL)}>
               <Plus />
-              Create group
+              {t("commonCreateGroup")}
             </Button>
           }
         />
@@ -194,8 +192,8 @@ export function GroupsView() {
       return (
         <>
           {matchingGroups.length > 0 && (
-            <section aria-label="Groups" className="px-2 pb-2">
-              <SectionLabel count={matchingGroups.length}>Groups</SectionLabel>
+            <section aria-label={t("commonGroups")} className="px-2 pb-2">
+              <SectionLabel count={matchingGroups.length}>{t("commonGroups")}</SectionLabel>
               <ul className="space-y-px">
                 {matchingGroups.map((group) => (
                   <GroupTreeItem
@@ -219,11 +217,11 @@ export function GroupsView() {
           {nothingFound && (
             <EmptyState
               icon={SearchX}
-              title="No results"
-              description={`Nothing matches “${trimmedQuery}”.`}
+              title={t("panelNoResults")}
+              description={t("panelNoResultsDescription", trimmedQuery)}
               action={
                 <Button variant="outline" size="sm" onClick={() => setQuery("")}>
-                  Clear search
+                  {t("commonClearSearch")}
                 </Button>
               }
             />
@@ -233,7 +231,7 @@ export function GroupsView() {
     }
 
     return (
-      <section aria-label="Groups" className="px-2 pb-2">
+      <section aria-label={t("commonGroups")} className="px-2 pb-2">
         <SectionLabel
           count={groups.length}
           action={
@@ -244,18 +242,18 @@ export function GroupsView() {
                     variant="ghost"
                     size="icon-xs"
                     className="text-muted-foreground"
-                    aria-label="Collapse all groups"
+                    aria-label={t("panelCollapseAllGroups")}
                     onClick={collapseAll}>
                     <ChevronsDownUp />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Collapse all</TooltipContent>
+                <TooltipContent>{t("panelCollapseAll")}</TooltipContent>
               </Tooltip>
             )
           }>
-          Groups
+          {t("commonGroups")}
         </SectionLabel>
-        <ul className="space-y-px" aria-label="Your groups">
+        <ul className="space-y-px" aria-label={t("panelYourGroups")}>
           {tree.map((group) => (
             <GroupTreeItem
               key={group.id}
@@ -289,8 +287,8 @@ export function GroupsView() {
                 setQuery("")
               }
             }}
-            placeholder="Search groups and channels"
-            aria-label="Search groups and channels"
+            placeholder={t("panelSearchPlaceholder")}
+            aria-label={t("panelSearchPlaceholder")}
             aria-keyshortcuts="/"
             className="h-9 pl-8 pr-8 [&::-webkit-search-cancel-button]:hidden"
             disabled={groupsQuery.isLoading}
@@ -302,7 +300,7 @@ export function GroupsView() {
                 setQuery("")
                 searchRef.current?.focus()
               }}
-              aria-label="Clear search"
+              aria-label={t("commonClearSearch")}
               className="absolute right-1.5 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50">
               <X className="size-3.5" />
             </button>
@@ -313,13 +311,13 @@ export function GroupsView() {
             <Button
               variant="outline"
               size="icon"
-              aria-label="Add page to a group"
+              aria-label={t("panelAddPageToGroup")}
               onClick={() => actions.addPage()}
               disabled={groupsQuery.isLoading}>
               <Link2 />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Add page</TooltipContent>
+          <TooltipContent>{t("panelAddPage")}</TooltipContent>
         </Tooltip>
       </div>
 
@@ -329,9 +327,7 @@ export function GroupsView() {
         {renderBody()}
       </div>
       <p className="sr-only" aria-live="polite">
-        {isSearching
-          ? `${matchingGroups.length} ${matchingGroups.length === 1 ? "group" : "groups"} found`
-          : ""}
+        {isSearching ? tp("panelGroupsFound", matchingGroups.length) : ""}
       </p>
 
       <AddPageDialog
@@ -344,9 +340,9 @@ export function GroupsView() {
       <ConfirmDialog
         open={!!groupToDelete}
         onOpenChange={(open) => !open && setGroupToDelete(null)}
-        title="Delete group?"
-        description={`“${groupToDelete?.name ?? ""}” and its channel list will be permanently deleted. This can't be undone.`}
-        confirmText="Delete group"
+        title={t("panelDeleteGroupTitle")}
+        description={t("panelDeleteGroupDescription", groupToDelete?.name ?? "")}
+        confirmText={t("panelDeleteGroupConfirm")}
         onConfirm={confirmDeleteGroup}
         pending={deleteGroup.isPending}
       />
@@ -354,9 +350,9 @@ export function GroupsView() {
       <ConfirmDialog
         open={!!channelToRemove}
         onOpenChange={(open) => !open && setChannelToRemove(null)}
-        title="Remove from group?"
-        description={`“${channelToRemove?.name ?? ""}” will be removed from this group.`}
-        confirmText="Remove"
+        title={t("panelRemoveChannelTitle")}
+        description={t("panelRemoveChannelDescription", channelToRemove?.name ?? "")}
+        confirmText={t("panelRemoveChannelConfirm")}
         onConfirm={confirmRemoveChannel}
         pending={deleteChannel.isPending}
       />

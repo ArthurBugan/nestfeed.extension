@@ -1,10 +1,11 @@
 import { Skeleton } from "@/components/ui/skeleton"
+import { t } from "@/lib/i18n"
 
 const WIDTHS = ["w-32", "w-24", "w-40", "w-28", "w-36", "w-20"]
 
 export function GroupListSkeleton({ rows = 6 }: { rows?: number }) {
   return (
-    <ul aria-busy="true" aria-label="Loading groups" className="space-y-0.5 p-2">
+    <ul aria-busy="true" aria-label={t("commonLoadingGroups")} className="space-y-0.5 p-2">
       {Array.from({ length: rows }, (_, i) => (
         <li key={i} className="flex h-10 items-center gap-2.5 px-2">
           <Skeleton className="size-4 rounded-sm" />
@@ -19,7 +20,7 @@ export function GroupListSkeleton({ rows = 6 }: { rows?: number }) {
 
 export function ChannelListSkeleton({ rows = 2 }: { rows?: number }) {
   return (
-    <ul aria-busy="true" aria-label="Loading channels" className="space-y-0.5">
+    <ul aria-busy="true" aria-label={t("commonLoadingChannels")} className="space-y-0.5">
       {Array.from({ length: rows }, (_, i) => (
         <li key={i} className="flex h-8 items-center gap-2.5 px-2">
           <Skeleton className="size-5 rounded-full" />

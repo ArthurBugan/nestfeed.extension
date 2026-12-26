@@ -7,6 +7,7 @@
  * matters. A move is therefore described by the moved group's new parent and
  * the full, final order of that parent's children.
  */
+import { formatNumber, t } from "./i18n"
 
 /** Data type set on drags of our own tree rows (guide section, side panel). */
 export const TREE_DRAG_MIME = "application/x-nestfeed-tree"
@@ -254,15 +255,15 @@ export function dropPositionFromPointer(
 export function rejectionMessage(reason: MoveRejection) {
   switch (reason) {
     case "self":
-      return "A group can't be moved into itself."
+      return t("moveRejectSelf")
     case "cycle":
-      return "A group can't be moved into one of its own subgroups."
+      return t("moveRejectCycle")
     case "depth":
-      return `Groups can be nested at most ${MAX_NESTING_LEVEL} levels deep.`
+      return t("moveRejectDepth", formatNumber(MAX_NESTING_LEVEL))
     case "missing":
-      return "That group no longer exists."
+      return t("moveRejectMissing")
     default:
-      return "Nothing to move."
+      return t("moveRejectNothing")
   }
 }
 

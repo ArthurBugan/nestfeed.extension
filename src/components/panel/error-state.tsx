@@ -2,6 +2,7 @@ import { CircleAlert, RefreshCw } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 /** Inline error block with an optional retry button. */
 export function ErrorState({
@@ -50,7 +51,7 @@ export function ErrorState({
           onClick={onRetry}
           disabled={retrying}>
           <RefreshCw className={cn(retrying && "animate-spin")} />
-          Try again
+          {t("commonTryAgain")}
         </Button>
       )}
     </div>

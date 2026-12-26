@@ -24,6 +24,7 @@ import {
   TooltipTrigger
 } from "@/components/ui/tooltip"
 import type { User } from "@/hooks/useQuery/useUser"
+import { t } from "@/lib/i18n"
 
 import { useSignOut } from "./hooks/use-sign-out"
 import { getErrorMessage, getInitials } from "./lib/format"
@@ -46,10 +47,10 @@ export function PanelHeader({ user }: { user: User }) {
           <TooltipTrigger asChild>
             <Button size="sm" onClick={() => openExternal(NEW_GROUP_URL)}>
               <Plus />
-              New group
+              {t("panelNewGroup")}
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Opens nestfeed.app</TooltipContent>
+          <TooltipContent>{t("panelOpensNestfeed")}</TooltipContent>
         </Tooltip>
         <AccountMenu user={user} />
       </div>
@@ -68,7 +69,7 @@ function AccountMenu({ user }: { user: User }) {
           variant="ghost"
           size="icon-sm"
           className="rounded-full"
-          aria-label={`Account menu for ${user.email}`}>
+          aria-label={t("panelAccountMenu", user.email ?? "")}>
           <Avatar className="size-7 border">
             <AvatarFallback className="bg-secondary text-[11px] font-semibold text-secondary-foreground">
               {initials}
@@ -88,15 +89,15 @@ function AccountMenu({ user }: { user: User }) {
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => openExternal(DASHBOARD_URL)}>
           <LayoutDashboard />
-          Open dashboard
+          {t("panelOpenDashboard")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={openOptionsPage}>
           <Settings />
-          Extension options
+          {t("panelExtensionOptions")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => openExternal(SUPPORT_URL)}>
           <Heart />
-          Support Nestfeed
+          {t("panelSupportNestfeed")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -105,13 +106,13 @@ function AccountMenu({ user }: { user: User }) {
             event.preventDefault()
             signOut.mutate(undefined, {
               onError: (error) =>
-                toast.error("Couldn't sign out", {
-                  description: getErrorMessage(error, "Please try again.")
+                toast.error(t("panelSignOutError"), {
+                  description: getErrorMessage(error, t("commonPleaseTryAgain"))
                 })
             })
           }}>
           {signOut.isPending ? <Loader2 className="animate-spin" /> : <LogOut />}
-          Sign out
+          {t("panelSignOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

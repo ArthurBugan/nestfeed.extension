@@ -16,10 +16,12 @@ const base = () => ({
 });
 
 describe("patchManifest", () => {
-	it("chrome: sets name/version and removes the action popup", () => {
+	it("chrome: sets localized name/description, version and removes the action popup", () => {
 		const m = patchManifest("chrome", base(), "2.0.0");
-		expect(m.name).toBe("Nestfeed Youtube Organize");
+		expect(m.name).toBe("__MSG_extensionName__");
 		expect(m.version).toBe("2.0.0");
+		expect(m.description).toBe("__MSG_extensionDescription__");
+		expect(m.default_locale).toBe("en");
 		expect(m.action).toEqual({ default_title: "T" });
 		expect(m.side_panel).toEqual({ default_path: "sidepanel.html" });
 	});
@@ -37,23 +39,23 @@ describe("patchManifest", () => {
 		);
 		expect(m.sidebar_action).toEqual({
 			default_panel: "sidepanel.html",
-			default_title: "Nestfeed Youtube Organize",
+			default_title: "__MSG_extensionName__",
 			default_icon: "i.png",
 		});
 		expect(m.browser_action).toEqual({
 			default_icon: "i.png",
-			default_title: "Nestfeed Youtube Organize",
+			default_title: "__MSG_extensionName__",
 		});
 	});
 
 	it("firefox: creates browser_action when missing", () => {
 		const m = patchManifest("firefox", base(), "2.0.0");
-		expect(m.browser_action).toEqual({ default_title: "Nestfeed Youtube Organize" });
+		expect(m.browser_action).toEqual({ default_title: "__MSG_extensionName__" });
 	});
 
 	it("safari: uses the short name, drops side_panel and forces the popup", () => {
 		const m = patchManifest("safari", { ...base(), action: { default_title: "T" } }, "3.1.0");
-		expect(m.name).toBe("Nestfeed YT Organize");
+		expect(m.name).toBe("__MSG_extensionShortName__");
 		expect(m.side_panel).toBeUndefined();
 		expect(m.action).toEqual({ default_title: "T", default_popup: "popup.html" });
 		expect(m.version).toBe("3.1.0");

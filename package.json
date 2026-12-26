@@ -72,6 +72,9 @@
     "typescript": "7.1.2"
   },
   "manifest": {
+    "name": "__MSG_extensionName__",
+    "description": "__MSG_extensionDescription__",
+    "default_locale": "en",
     "host_permissions": [
       "https://youtube.com/*",
       "https://www.youtube.com/*",
@@ -92,7 +95,7 @@
           "default": "Alt+G",
           "mac": "Alt+G"
         },
-        "description": "Open the Nestfeed command palette on YouTube"
+        "description": "__MSG_commandOpenPalette__"
       }
     },
     "externally_connectable": {

@@ -1,5 +1,6 @@
 import type { FlatGroup } from "../lib/group-tree"
 import { parseChannelIdentity, type ChannelIdentity } from "../lib/youtube"
+import { t, tp } from "@/lib/i18n"
 
 /** The bits of a group a card badge needs. */
 export type BadgeGroup = Pick<FlatGroup, "id" | "name" | "icon">
@@ -59,11 +60,11 @@ export function buildChannelIndex(groups: FlatGroup[]): ChannelIndex {
 export function badgeLabel(groups: BadgeGroup[]) {
   if (groups.length === 0) return ""
   if (groups.length === 1) return groups[0].name
-  return `${groups.length} groups`
+  return tp("groupsCount", groups.length)
 }
 
 /** Accessible label / tooltip for a badge. */
 export function badgeDescription(groups: BadgeGroup[]) {
-  if (groups.length === 0) return "Add channel to a Nestfeed group"
-  return `In ${groups.map((g) => g.name).join(", ")}. Edit Nestfeed groups`
+  if (groups.length === 0) return t("cardsAddToNestfeedGroup")
+  return t("cardsInGroups", groups.map((g) => g.name).join(", "))
 }

@@ -1,206 +1,1730 @@
 {
+  "apiSessionExpired": {
+    "message": "Session expired. Please log in again.",
+    "description": "Toast when the saved session is no longer valid."
+  },
+  "apiGenericError": {
+    "message": "An error occurred",
+    "description": "Generic error when the server gave no message."
+  },
+  "apiNetworkError": {
+    "message": "Network error. Please check your connection.",
+    "description": "Error when the Nestfeed API can't be reached."
+  },
+  "cardsAddToNestfeedGroup": {
+    "message": "Add channel to a Nestfeed group",
+    "description": "Tooltip/accessible label of the “+” button on video cards and channel pages."
+  },
+  "cardsInGroups": {
+    "message": "In $GROUPS$. Edit Nestfeed groups",
+    "description": "Tooltip of a channel badge. $GROUPS$ is a comma-separated list of group names.",
+    "placeholders": {
+      "groups": {
+        "content": "$1",
+        "example": "Music, Science"
+      }
+    }
+  },
+  "cardsBadgeLabel": {
+    "message": "Nestfeed: $DESCRIPTION$",
+    "description": "Accessible label of a channel badge next to a channel name.",
+    "placeholders": {
+      "description": {
+        "content": "$1",
+        "example": "In Music. Edit Nestfeed groups"
+      }
+    }
+  },
+  "cardsAddToGroups": {
+    "message": "Add channel to groups",
+    "description": "Accessible label of the add-to-group popover."
+  },
+  "locale": {
+    "message": "en",
+    "description": "BCP 47 language tag of this translation, used for plural rules and number formatting. Do not translate; set to the locale's own tag."
+  },
   "extensionName": {
-    "message": "Nestfeed",
-    "description": "Name of the extension."
+    "message": "Nestfeed Youtube Organize",
+    "description": "Extension name shown in the browser and stores. Keep the product name \"Nestfeed\"."
+  },
+  "extensionShortName": {
+    "message": "Nestfeed YT Organize",
+    "description": "Short extension name (Safari)."
   },
   "extensionDescription": {
-    "message": "Group your subscriptions and organize into easy to access groups",
-    "description": "Description of the extension."
+    "message": "Organize your YouTube channels into groups and lists. Access them from the YouTube sidebar and Crunchyroll.",
+    "description": "Extension description shown in the browser and stores."
   },
-  "popup_btn": {
-    "message": "Login with magic link",
-    "description": "Popup button text"
+  "commandOpenPalette": {
+    "message": "Open the Nestfeed command palette on YouTube",
+    "description": "Description of the keyboard shortcut in the browser's shortcut settings."
   },
-  "popup_support": {
-    "message": "Support me",
-    "description": "Popup button text"
+  "commonUndo": {
+    "message": "Undo",
+    "description": "Toast action that reverts the last change."
   },
-  "sidebar_unauthorized": {
-    "message": "Login to Nestfeed",
-    "description": "Text to indicate that the User needs to login"
+  "commonRetry": {
+    "message": "Retry",
+    "description": "Button that retries a failed load."
   },
-  "sidebar_loading": {
+  "commonTryAgain": {
+    "message": "Try again",
+    "description": "Button that retries a failed load."
+  },
+  "commonCancel": {
+    "message": "Cancel",
+    "description": "Dialog button that closes without saving."
+  },
+  "commonClose": {
+    "message": "Close",
+    "description": "Accessible label of a close (X) button."
+  },
+  "commonPleaseTryAgain": {
+    "message": "Please try again.",
+    "description": "Generic error toast description when the server gave no message."
+  },
+  "commonCheckConnection": {
+    "message": "Check your connection and try again.",
+    "description": "Error description for a failed network load."
+  },
+  "commonClearSearch": {
+    "message": "Clear search",
+    "description": "Button/label that empties the search field."
+  },
+  "commonLoading": {
+    "message": "Loading",
+    "description": "Accessible label of a loading placeholder."
+  },
+  "commonLoadingGroups": {
+    "message": "Loading groups",
+    "description": "Accessible label while the group list loads."
+  },
+  "commonLoadingChannels": {
     "message": "Loading channels",
-    "description": "Text to indicate that the app is loading the channels"
+    "description": "Accessible label while a group's channels load."
   },
-  "sidebar_groups": {
-    "message": "My groups",
-    "description": "Sidebar main text"
+  "commonGroupsLoadError": {
+    "message": "Couldn't load your groups",
+    "description": "Error shown when the group list fails to load."
   },
-  "sidebar_groups_shortcut": {
-    "message": "To group",
-    "description": "Shortcut add text"
+  "commonChannelsLoadError": {
+    "message": "Couldn't load channels",
+    "description": "Error shown when a group's channels fail to load."
   },
-  "sidebar_groups_not_found": {
-    "message": "No groups found",
-    "description": "Sidebar no groups found"
+  "commonNoGroupsYet": {
+    "message": "No groups yet",
+    "description": "Empty state title when the user has no groups."
   },
-  "group_item_not_found": {
-    "message": "No channels found",
-    "description": "Group item no channels found"
+  "commonNoChannelsYet": {
+    "message": "No channels yet",
+    "description": "Shown inside an expanded group with no channels."
   },
-  "group_dialog_success": {
-    "message": "New Group created! ✅",
-    "description": "Message to show when a new group is created"
+  "commonGroups": {
+    "message": "Groups",
+    "description": "Section heading / list label for the user's groups."
   },
-  "group_dialog_edit_success": {
-    "message": "Group edited successful! ✅",
-    "description": "Message to show when a group is edited"
+  "commonChannels": {
+    "message": "Channels",
+    "description": "Section heading / list label for channels."
   },
-  "group_dialog_add_group": {
-    "message": "Add group",
-    "description": "Title for group dialog"
+  "commonGroup": {
+    "message": "Group",
+    "description": "Label of the group picker field."
   },
-  "group_dialog_group_name": {
-    "message": "Group name",
-    "description": "Placeholder for group dialog"
+  "commonSignIn": {
+    "message": "Sign in",
+    "description": "Button that signs the user in."
   },
-  "group_dialog_submit_group": {
-    "message": "Submit",
-    "description": "Button text to submit group dialog"
+  "commonSignInToNestfeed": {
+    "message": "Sign in to Nestfeed",
+    "description": "Title asking the user to sign in."
   },
-  "group_dialog_edit_group": {
-    "message": "Edit group",
-    "description": "Title for Edit group dialog"
+  "commonCreateGroup": {
+    "message": "Create group",
+    "description": "Button that opens Nestfeed to create a group."
   },
-  "group_dialog_edit_group_items": {
-    "message": "My group channels",
-    "description": "Title for My groups Edit dialog"
+  "commonManageGroups": {
+    "message": "Manage groups",
+    "description": "Button that opens the Nestfeed dashboard."
   },
-  "group_dialog_edit_delete_success": {
-    "message": "Group deleted successful! ✅",
-    "description": "Message to show when a group is deleted"
+  "commonAddToGroup": {
+    "message": "Add to group",
+    "description": "Button that adds the current channel/page to a group."
   },
-  "group_dialog_delete_group": {
-    "message": "Delete Group",
-    "description": "Title for delete button on Edit dialog"
+  "commonSaveToGroup": {
+    "message": "Save to group",
+    "description": "Submit button of the save-page dialog."
   },
-  "combobox_placeholder": {
-    "message": "Search icon...",
-    "description": "Placeholder to combobox"
+  "commonSaving": {
+    "message": "Saving…",
+    "description": "Submit button label while saving."
   },
-  "combobox_no_items_found": {
-    "message": "No icon found...",
-    "description": "Text for empty state to combobox"
+  "commonAdding": {
+    "message": "Adding…",
+    "description": "Submit button label while adding."
   },
-  "combobox_channels_placeholder": {
-    "message": "Search channels...",
-    "description": "Placeholder to combobox-channels"
+  "commonTopLevel": {
+    "message": "Top level",
+    "description": "Move destination: the root of the group tree (no parent group)."
   },
-  "combobox_channels_no_items_found": {
-    "message": "No channel found...",
-    "description": "Text for empty state to combobox-channels"
+  "commonMoveUp": {
+    "message": "Move up",
+    "description": "Menu item that moves a group one position up."
   },
-  "tooltip_delete": {
-    "message": "Hold the click for 3 seconds to confirm",
-    "description": "Text to delete tooltip"
+  "commonMoveDown": {
+    "message": "Move down",
+    "description": "Menu item that moves a group one position down."
   },
-  "login_to_groupify": {
-    "message": "Login to Nestfeed",
-    "description": "Login screen title"
+  "commonMoveInto": {
+    "message": "Move into…",
+    "description": "Submenu: choose a parent group to move this group into."
   },
-  "enter_your_email_below_to_login_to_your_account": {
-    "message": "Enter your email below to login to your account",
-    "description": "Login screen subtitle"
+  "commonMoveTo": {
+    "message": "Move to…",
+    "description": "Submenu: choose a group to move this channel to."
   },
-  "discord": {
-    "message": "Discord",
-    "description": "Discord login button"
+  "commonCopyTo": {
+    "message": "Copy to…",
+    "description": "Submenu: choose a group to also add this channel to."
   },
-  "google": {
-    "message": "Google",
-    "description": "Google login button"
+  "commonOpensInNewTab": {
+    "message": "Opens in a new tab",
+    "description": "Accessible hint for links that open a new tab."
   },
-  "or_continue_with": {
-    "message": "Or continue with",
-    "description": "Login options separator"
+  "channelsCount_one": {
+    "message": "$COUNT$ channel",
+    "description": "Number of channels in a group (singular form).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
   },
-  "email": {
+  "channelsCount_other": {
+    "message": "$COUNT$ channels",
+    "description": "Number of channels in a group (plural form).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "groupsCount_one": {
+    "message": "$COUNT$ group",
+    "description": "Number of groups (singular form).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "groupsCount_other": {
+    "message": "$COUNT$ groups",
+    "description": "Number of groups (plural form).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "dndMovedGroup": {
+    "message": "Moved “$GROUP$”",
+    "description": "Toast after reordering a group.",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "dndMovedGroupInto": {
+    "message": "Moved “$GROUP$” into “$PARENT$”",
+    "description": "Toast after nesting a group inside another.",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Jazz"
+      },
+      "parent": {
+        "content": "$2",
+        "example": "Music"
+      }
+    }
+  },
+  "dndMovedGroupTop": {
+    "message": "Moved “$GROUP$” to the top level",
+    "description": "Toast after moving a group out of its parent.",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Jazz"
+      }
+    }
+  },
+  "dndMoveUndone": {
+    "message": "Move undone",
+    "description": "Toast after undoing a move."
+  },
+  "dndMoveGroupError": {
+    "message": "Couldn't move the group",
+    "description": "Toast when moving a group fails."
+  },
+  "dndCantMoveThere": {
+    "message": "Can't move there",
+    "description": "Toast when a drop target isn't allowed."
+  },
+  "dndUndone": {
+    "message": "Undone",
+    "description": "Toast after undoing an add."
+  },
+  "dndRemovedFrom": {
+    "message": "$NAME$ removed from $GROUP$",
+    "description": "Toast description after undoing an add.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Science"
+      }
+    }
+  },
+  "dndAlreadyIn": {
+    "message": "$NAME$ is already in $GROUP$",
+    "description": "Toast when the channel is already in the target group.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Science"
+      }
+    }
+  },
+  "dndMovedChannel": {
+    "message": "Moved $NAME$ to $GROUP$",
+    "description": "Toast after moving a channel to another group.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Science"
+      }
+    }
+  },
+  "dndMoveChannelError": {
+    "message": "Couldn't move $NAME$",
+    "description": "Toast when moving a channel fails.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "dndCopiedChannel": {
+    "message": "Copied $NAME$ to $GROUP$",
+    "description": "Toast after copying a channel to another group.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Science"
+      }
+    }
+  },
+  "dndAddedChannel": {
+    "message": "Added $NAME$ to $GROUP$",
+    "description": "Toast after dropping a YouTube link on a group.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Science"
+      }
+    }
+  },
+  "dndPickedUpGroup": {
+    "message": "Picked up $NAME$. Drop on the edge of a group to reorder, or on a group to put it inside. Press Escape to cancel.",
+    "description": "Screen reader announcement when dragging a group starts.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "dndPickedUpChannel": {
+    "message": "Picked up $NAME$. Drop on another group to move it, hold Alt or Option to copy. Press Escape to cancel.",
+    "description": "Screen reader announcement when dragging a channel starts.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "dndAddingChannel": {
+    "message": "Adding channel to $GROUP$…",
+    "description": "Screen reader announcement while a dropped link is resolved.",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Science"
+      }
+    }
+  },
+  "dndNoChannelInLink": {
+    "message": "Couldn't find a YouTube channel in that link",
+    "description": "Toast when a dropped link has no channel."
+  },
+  "dndNoChannelInLinkDescription": {
+    "message": "Drop a video, a Short or a channel link.",
+    "description": "Toast description when a dropped link has no channel."
+  },
+  "moveRejectSelf": {
+    "message": "A group can't be moved into itself.",
+    "description": "Reason a group move was rejected."
+  },
+  "moveRejectCycle": {
+    "message": "A group can't be moved into one of its own subgroups.",
+    "description": "Reason a group move was rejected."
+  },
+  "moveRejectDepth": {
+    "message": "Groups can be nested at most $LEVELS$ levels deep.",
+    "description": "Reason a group move was rejected. $LEVELS$ is a number (e.g. 3).",
+    "placeholders": {
+      "levels": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "moveRejectMissing": {
+    "message": "That group no longer exists.",
+    "description": "Reason a group move was rejected."
+  },
+  "moveRejectNothing": {
+    "message": "Nothing to move.",
+    "description": "Reason a group move was rejected."
+  },
+  "feedKindAll": {
+    "message": "All",
+    "description": "Group feed filter chip: all videos."
+  },
+  "feedKindVideos": {
+    "message": "Videos",
+    "description": "Group feed filter chip: regular videos only (no Shorts)."
+  },
+  "feedKindShorts": {
+    "message": "Shorts",
+    "description": "Group feed filter chip / thumbnail label for YouTube Shorts. Use YouTube's own name for Shorts in your language."
+  },
+  "feedSignInDescription": {
+    "message": "Your groups and their feeds appear here once you're signed in.",
+    "description": "Group feed when signed out."
+  },
+  "feedGroupLoadError": {
+    "message": "Couldn't load this group",
+    "description": "Group feed error title."
+  },
+  "feedLoadingVideos": {
+    "message": "Loading videos",
+    "description": "Accessible label while the group feed loads."
+  },
+  "feedNoChannels": {
+    "message": "No YouTube channels in this group yet",
+    "description": "Group feed empty state title."
+  },
+  "feedNoChannelsDescription": {
+    "message": "Add channels with the “Add to group” button under any video, or from Nestfeed.",
+    "description": "Group feed empty state description. “Add to group” must match commonAddToGroup."
+  },
+  "feedManageInNestfeed": {
+    "message": "Manage in Nestfeed",
+    "description": "Group feed button that opens the group on nestfeed.app."
+  },
+  "feedVideosLoadError": {
+    "message": "Couldn't load videos",
+    "description": "Group feed error when every channel feed failed."
+  },
+  "feedVideosLoadErrorDescription": {
+    "message": "YouTube didn't return any of this group's channel feeds.",
+    "description": "Group feed error description."
+  },
+  "feedNoShorts": {
+    "message": "No Shorts here",
+    "description": "Group feed empty state when filters match no Shorts."
+  },
+  "feedNoVideos": {
+    "message": "No videos here",
+    "description": "Group feed empty state when filters match no videos."
+  },
+  "feedAllWatched": {
+    "message": "You've watched everything recent that matches these filters.",
+    "description": "Group feed empty state when everything was watched."
+  },
+  "feedNothingMatches": {
+    "message": "Nothing recent matches these filters.",
+    "description": "Group feed empty state description."
+  },
+  "feedShowEverything": {
+    "message": "Show everything",
+    "description": "Group feed button that clears the filters."
+  },
+  "videosCount_one": {
+    "message": "$COUNT$ video",
+    "description": "Number of videos (singular).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "videosCount_other": {
+    "message": "$COUNT$ videos",
+    "description": "Number of videos (plural).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "feedFilterVideos": {
+    "message": "Filter videos",
+    "description": "Accessible label of the group feed filter toolbar."
+  },
+  "feedHideShortsTitle": {
+    "message": "Hide Shorts (remembered for this group)",
+    "description": "Tooltip of the “Videos” chip."
+  },
+  "feedHideWatched": {
+    "message": "Hide watched",
+    "description": "Group feed chip that hides watched videos."
+  },
+  "feedNewSinceVisit_one": {
+    "message": "$COUNT$ new since your last visit",
+    "description": "Group feed: number of new videos (singular).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "feedNewSinceVisit_other": {
+    "message": "$COUNT$ new since your last visit",
+    "description": "Group feed: number of new videos (plural).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "feedMarkAllSeen": {
+    "message": "Mark all as seen",
+    "description": "Group feed button that clears the “new” markers."
+  },
+  "feedEyebrow": {
+    "message": "Group feed · Nestfeed",
+    "description": "Small label above the group name in the group feed."
+  },
+  "feedOpenChannel": {
+    "message": "Open $NAME$ channel",
+    "description": "Accessible label of a link to a channel. $NAME$ is the channel name.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "feedRecentVideos_one": {
+    "message": "$COUNT$ recent video",
+    "description": "Group feed header (singular).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "feedRecentVideos_other": {
+    "message": "$COUNT$ recent videos",
+    "description": "Group feed header (plural).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "48"
+      }
+    }
+  },
+  "feedPlayAllTitle_one": {
+    "message": "Play $COUNT$ video as a queue, newest first",
+    "description": "Tooltip of “Play all” (singular).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "feedPlayAllTitle_other": {
+    "message": "Play $COUNT$ videos as a queue, newest first",
+    "description": "Tooltip of “Play all” (plural).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "50"
+      }
+    }
+  },
+  "feedPlayAll": {
+    "message": "Play all",
+    "description": "Group feed button that plays the videos as a queue (like YouTube's “Play all”)."
+  },
+  "feedRefresh": {
+    "message": "Refresh",
+    "description": "Group feed refresh button."
+  },
+  "feedCloseTooltip": {
+    "message": "Close (Esc)",
+    "description": "Tooltip of the group feed close button."
+  },
+  "feedClose": {
+    "message": "Close group feed",
+    "description": "Accessible label of the group feed close button."
+  },
+  "feedLoadingProgress_one": {
+    "message": "Loading $SETTLED$ of $COUNT$ channel",
+    "description": "Group feed progress (singular, by total).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      },
+      "settled": {
+        "content": "$2",
+        "example": "0"
+      }
+    }
+  },
+  "feedLoadingProgress_other": {
+    "message": "Loading $SETTLED$ of $COUNT$ channels",
+    "description": "Group feed progress (plural, by total).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "settled": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "feedChannelLoadError": {
+    "message": "Couldn't load $NAME$",
+    "description": "Group feed: one channel's feed failed. $NAME$ is the channel name.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "feedChannelsLoadError_one": {
+    "message": "Couldn't load $COUNT$ channel",
+    "description": "Group feed: several channel feeds failed (singular).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "feedChannelsLoadError_other": {
+    "message": "Couldn't load $COUNT$ channels",
+    "description": "Group feed: several channel feeds failed (plural).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "feedViews_one": {
+    "message": "$COUNT$ view",
+    "description": "View count under a video (singular). $COUNT$ is a compact number like 1.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "feedViews_other": {
+    "message": "$COUNT$ views",
+    "description": "View count under a video (plural). $COUNT$ is a compact number like 2.6M.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2.6M"
+      }
+    }
+  },
+  "feedWatched": {
+    "message": "Watched",
+    "description": "Label over the thumbnail of a video the user already watched."
+  },
+  "feedNew": {
+    "message": "New",
+    "description": "Badge on videos published since the last visit (like YouTube's “New”)."
+  },
+  "filterTooltip": {
+    "message": "Filter by Nestfeed group",
+    "description": "Tooltip of the icon before the group chips above YouTube's feed."
+  },
+  "filterToolbarLabel": {
+    "message": "Filter feed by Nestfeed group",
+    "description": "Accessible label of the group chip row above YouTube's feed."
+  },
+  "filterAll": {
+    "message": "All",
+    "description": "Chip that shows every video (no group filter), like YouTube's own “All” chip."
+  },
+  "filterHidden_one": {
+    "message": "$COUNT$ hidden",
+    "description": "Number of videos hidden by the group filter (singular; refers to videos).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "filterHidden_other": {
+    "message": "$COUNT$ hidden",
+    "description": "Number of videos hidden by the group filter (plural; refers to videos).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "8"
+      }
+    }
+  },
+  "filterOpenGroupFeed": {
+    "message": "Open group feed",
+    "description": "Button that opens the selected group's video feed."
+  },
+  "loginInvalidEmail": {
+    "message": "Enter a valid email address",
+    "description": "Login form validation error."
+  },
+  "loginPasswordRequired": {
+    "message": "Password required",
+    "description": "Login form validation error."
+  },
+  "loginPasswordMin": {
+    "message": "Min 6 characters",
+    "description": "Login form validation error: password too short."
+  },
+  "loginFailed": {
+    "message": "Login failed",
+    "description": "Login error when the server gave no message."
+  },
+  "loginTitle": {
+    "message": "Welcome back",
+    "description": "Login screen title."
+  },
+  "loginSubtitle": {
+    "message": "Sign in to access your groups",
+    "description": "Login screen subtitle."
+  },
+  "loginOrEmail": {
+    "message": "or continue with email",
+    "description": "Divider between social and email sign-in."
+  },
+  "loginEmail": {
     "message": "Email",
-    "description": "Email field label"
+    "description": "Email field label."
   },
-  "email_placeholder": {
-    "message": "m@example.com",
-    "description": "Email field placeholder"
+  "loginEmailPlaceholder": {
+    "message": "you@example.com",
+    "description": "Email field placeholder."
   },
-  "password": {
+  "loginPassword": {
     "message": "Password",
-    "description": "Password field label"
+    "description": "Password field label."
   },
-  "password_placeholder": {
-    "message": "********",
-    "description": "Password field placeholder"
-  },
-  "loading": {
-    "message": "Loading...",
-    "description": "Button text while loading"
-  },
-  "login": {
-    "message": "Login",
-    "description": "Login button text"
-  },
-  "dont_have_an_account": {
-    "message": "Don't have an account?",
-    "description": "Text for no account"
-  },
-  "sign_up": {
-    "message": "Sign up",
-    "description": "Sign up link"
-  },
-  "login_validation_password_required": {
-    "message": "Password is required",
-    "description": "Validation message: password required"
-  },
-  "login_validation_password_min": {
-    "message": "Password must be at least 6 characters",
-    "description": "Validation message: password min 6 characters"
-  },
-  "login_title": {
-    "message": "Login to Nestfeed",
-    "description": "Login screen title"
-  },
-  "login_subtitle": {
-    "message": "Enter your email below to login to your account",
-    "description": "Login screen subtitle"
-  },
-  "login_email": {
-    "message": "Email",
-    "description": "Email field label"
-  },
-  "login_email_placeholder": {
-    "message": "m@example.com",
-    "description": "Email field placeholder"
-  },
-  "login_password": {
-    "message": "Password",
-    "description": "Password field label"
-  },
-  "login_password_placeholder": {
-    "message": "********",
-    "description": "Password field placeholder"
-  },
-  "login_signing": {
-    "message": "Signing in...",
-    "description": "Button text while signing in"
-  },
-  "login_signin": {
-    "message": "Sign In",
-    "description": "Sign In button text"
-  },
-  "login_discord": {
-    "message": "Login with Nestfeed",
-    "description": "Nestfeed login button"
-  },
-  "login_google": {
-    "message": "Login with Google",
-    "description": "Google login button"
-  },
-  "login_forgot": {
+  "loginForgotPassword": {
     "message": "Forgot password?",
-    "description": "Forgot password link"
+    "description": "Link to reset the password."
   },
-  "login_signup": {
-    "message": "Sign Up",
-    "description": "Sign Up link"
+  "loginShowPassword": {
+    "message": "Show password",
+    "description": "Accessible label of the show-password toggle."
+  },
+  "loginHidePassword": {
+    "message": "Hide password",
+    "description": "Accessible label of the show-password toggle."
+  },
+  "loginSigningIn": {
+    "message": "Signing in…",
+    "description": "Sign-in button while pending."
+  },
+  "loginNewToNestfeed": {
+    "message": "New to Nestfeed?",
+    "description": "Text before the create-account link."
+  },
+  "loginCreateAccount": {
+    "message": "Create an account",
+    "description": "Link to register."
+  },
+  "optionsFeatureOrganizeTitle": {
+    "message": "Organize your subscriptions",
+    "description": "Options page feature title."
+  },
+  "optionsFeatureOrganizeText": {
+    "message": "Sort YouTube channels, Crunchyroll series and websites into nested groups.",
+    "description": "Options page feature text."
+  },
+  "optionsFeatureYoutubeTitle": {
+    "message": "Right inside YouTube",
+    "description": "Options page feature title."
+  },
+  "optionsFeatureYoutubeText": {
+    "message": "Your groups appear in the YouTube sidebar and in the browser side panel.",
+    "description": "Options page feature text."
+  },
+  "optionsFeatureUpdatesTitle": {
+    "message": "Stay up to date",
+    "description": "Options page feature title."
+  },
+  "optionsFeatureUpdatesText": {
+    "message": "Catch the latest videos from the creators you care about, without the noise.",
+    "description": "Options page feature text."
+  },
+  "optionsFeatureOpenSourceTitle": {
+    "message": "Open source and free",
+    "description": "Options page feature title."
+  },
+  "optionsFeatureOpenSourceText": {
+    "message": "Nestfeed is built in the open and free to use.",
+    "description": "Options page feature text."
+  },
+  "optionsAccount": {
+    "message": "Account",
+    "description": "Options page card title."
+  },
+  "optionsAccountDescription": {
+    "message": "Groups and channels are managed on nestfeed.app.",
+    "description": "Options page account card description."
+  },
+  "optionsSignedInAs": {
+    "message": "Signed in as $EMAIL$",
+    "description": "Options page: the signed-in account. $EMAIL$ is shown in bold.",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "optionsNotSignedIn": {
+    "message": "You're not signed in.",
+    "description": "Options page when signed out."
+  },
+  "optionsManageSubscriptions": {
+    "message": "Manage subscriptions",
+    "description": "Options page button that opens the dashboard."
+  },
+  "optionsShortcuts": {
+    "message": "Keyboard shortcuts",
+    "description": "Options page card title."
+  },
+  "optionsShortcutDescription": {
+    "message": "On YouTube, press $SHORTCUT$ (or $KEY$ twice) to open the command palette: jump to a group's feed or a channel, or add the current channel to a group.",
+    "description": "Options page shortcut description. $SHORTCUT$ is the configured shortcut (e.g. Alt+G), $KEY$ is the G key.",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Alt+G"
+      },
+      "key": {
+        "content": "$2",
+        "example": "G"
+      }
+    }
+  },
+  "optionsShortcutUnset": {
+    "message": "unset",
+    "description": "Shown instead of a shortcut when none is set."
+  },
+  "optionsChangeShortcut": {
+    "message": "Change shortcut",
+    "description": "Button that opens the browser's shortcut settings."
+  },
+  "optionsChangeShortcutFirefox": {
+    "message": "Change it in about:addons → ⚙ → Manage Extension Shortcuts.",
+    "description": "Firefox instructions to change the shortcut. Keep about:addons; use Firefox's own wording for the menu item."
+  },
+  "optionsChangeShortcutOther": {
+    "message": "Change it in your browser's extension shortcut settings.",
+    "description": "Instructions to change the shortcut in other browsers."
+  },
+  "optionsSupport": {
+    "message": "Support me",
+    "description": "Options page header button linking to donations."
+  },
+  "optionsIntro": {
+    "message": "Nestfeed is a completely open-source extension that makes it easy to manage your subscriptions. Consider supporting the project with a donation.",
+    "description": "Options page intro text."
+  },
+  "optionsFeatures": {
+    "message": "Features",
+    "description": "Options page card title."
+  },
+  "optionsHelp": {
+    "message": "Help & support",
+    "description": "Options page card title."
+  },
+  "optionsSupportKofi": {
+    "message": "Support Nestfeed on Ko-fi",
+    "description": "Options page link."
+  },
+  "optionsContactSupport": {
+    "message": "Contact support",
+    "description": "Options page link to email support."
+  },
+  "paletteSectionRecent": {
+    "message": "Recent",
+    "description": "Command palette section: recently opened items."
+  },
+  "paletteSectionActions": {
+    "message": "Actions",
+    "description": "Command palette section: actions."
+  },
+  "paletteThisChannel": {
+    "message": "this channel",
+    "description": "Stand-in for an unknown channel name inside “Add $NAME$ to group…”."
+  },
+  "paletteAddChannel": {
+    "message": "Add $NAME$ to group…",
+    "description": "Command palette action. $NAME$ is the current channel's name.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "paletteAddChannelKeywords": {
+    "message": "add channel group save subscribe current",
+    "description": "Hidden search keywords for the add-channel action (space separated). Add words in your language and keep the English ones."
+  },
+  "paletteSavePage": {
+    "message": "Save this page to a group",
+    "description": "Command palette action."
+  },
+  "paletteSavePageKeywords": {
+    "message": "bookmark website link add",
+    "description": "Hidden search keywords for the save-page action (space separated). Add words in your language and keep the English ones."
+  },
+  "paletteOpenSidePanel": {
+    "message": "Open side panel",
+    "description": "Command palette action."
+  },
+  "paletteOpenSidePanelKeywords": {
+    "message": "sidebar panel nestfeed",
+    "description": "Hidden search keywords for the side panel action (space separated). Add words in your language and keep the English ones."
+  },
+  "paletteManageGroups": {
+    "message": "Manage groups on Nestfeed",
+    "description": "Command palette action."
+  },
+  "paletteManageGroupsKeywords": {
+    "message": "dashboard edit create settings nestfeed.app",
+    "description": "Hidden search keywords for the manage-groups action (space separated). Add words in your language and keep the English ones."
+  },
+  "paletteSidePanelToolbar": {
+    "message": "Open the side panel from the toolbar",
+    "description": "Toast when the side panel can't be opened programmatically."
+  },
+  "paletteSidePanelToolbarDescription": {
+    "message": "Click the Nestfeed icon in your browser's toolbar to open the side panel.",
+    "description": "Toast description."
+  },
+  "paletteLabel": {
+    "message": "Nestfeed command palette",
+    "description": "Accessible label of the command palette dialog."
+  },
+  "paletteSearchLabel": {
+    "message": "Search groups, channels and actions",
+    "description": "Accessible label of the command palette search field."
+  },
+  "paletteSearchPlaceholder": {
+    "message": "Search groups, channels and actions…",
+    "description": "Command palette search placeholder."
+  },
+  "paletteSearchActionsPlaceholder": {
+    "message": "Search actions…",
+    "description": "Command palette search placeholder when signed out."
+  },
+  "paletteResultsLabel": {
+    "message": "Results",
+    "description": "Accessible label of the command palette result list."
+  },
+  "paletteSignInHint": {
+    "message": "Sign in to search your groups and channels.",
+    "description": "Command palette banner when signed out."
+  },
+  "paletteNoResults": {
+    "message": "No results for “$QUERY$”",
+    "description": "Command palette empty state. $QUERY$ is the search text.",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "music"
+      }
+    }
+  },
+  "paletteGroupsLoadError": {
+    "message": "Couldn't load your groups.",
+    "description": "Command palette error, followed by a “Try again” button."
+  },
+  "paletteResults_one": {
+    "message": "$COUNT$ result",
+    "description": "Screen reader announcement of the result count (singular).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "paletteResults_other": {
+    "message": "$COUNT$ results",
+    "description": "Screen reader announcement of the result count (plural).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      }
+    }
+  },
+  "paletteHintNavigate": {
+    "message": "navigate",
+    "description": "Command palette footer hint next to the ↑↓ keys."
+  },
+  "paletteHintOpenFeed": {
+    "message": "open feed",
+    "description": "Command palette footer hint next to Enter (on a group)."
+  },
+  "paletteHintOpen": {
+    "message": "open",
+    "description": "Command palette footer hint next to Enter."
+  },
+  "paletteHintOpenOnNestfeed": {
+    "message": "open on Nestfeed",
+    "description": "Command palette footer hint next to Shift+Enter (on a group)."
+  },
+  "paletteHintNewTab": {
+    "message": "new tab",
+    "description": "Command palette footer hint next to Shift+Enter (on a channel)."
+  },
+  "paletteHintNextSection": {
+    "message": "next section",
+    "description": "Command palette footer hint next to the Tab key."
+  },
+  "paletteChangeShortcutTitle": {
+    "message": "Change it at chrome://extensions/shortcuts",
+    "description": "Tooltip of the shortcut shown in the command palette footer. Keep the URL."
+  },
+  "paletteChannelIn": {
+    "message": "In $GROUPS$",
+    "description": "Second line of a channel result: the groups it belongs to. Only “In” is read by screen readers; the group names are visible.",
+    "placeholders": {
+      "groups": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "paletteSubgroups_one": {
+    "message": "$COUNT$ subgroup",
+    "description": "Number of subgroups of a group result (singular).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "paletteSubgroups_other": {
+    "message": "$COUNT$ subgroups",
+    "description": "Number of subgroups of a group result (plural).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "paletteBack": {
+    "message": "Back",
+    "description": "Button that returns to the command palette list."
+  },
+  "paletteBackHint": {
+    "message": "to the command palette",
+    "description": "Screen reader text after “Back”."
+  },
+  "panelGroupDeleted": {
+    "message": "Group deleted",
+    "description": "Toast after deleting a group."
+  },
+  "panelGroupDeletedDescription": {
+    "message": "“$NAME$” was deleted.",
+    "description": "Toast description after deleting a group. $NAME$ is the group name.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "panelDeleteGroupError": {
+    "message": "Couldn't delete the group",
+    "description": "Toast when deleting a group fails."
+  },
+  "panelRemovedFromGroup": {
+    "message": "Removed from group",
+    "description": "Toast after removing a channel from a group."
+  },
+  "panelRemoveChannelError": {
+    "message": "Couldn't remove the channel",
+    "description": "Toast when removing a channel fails."
+  },
+  "panelNoGroupsDescription": {
+    "message": "Create a group on Nestfeed to organize your channels, then find them here.",
+    "description": "Empty state when the user has no groups."
+  },
+  "panelNoResults": {
+    "message": "No results",
+    "description": "Empty search results title."
+  },
+  "panelNoResultsDescription": {
+    "message": "Nothing matches “$QUERY$”.",
+    "description": "Empty search results description. $QUERY$ is the search text.",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "music"
+      }
+    }
+  },
+  "panelCollapseAllGroups": {
+    "message": "Collapse all groups",
+    "description": "Accessible label of the collapse-all button."
+  },
+  "panelCollapseAll": {
+    "message": "Collapse all",
+    "description": "Tooltip of the collapse-all button."
+  },
+  "panelYourGroups": {
+    "message": "Your groups",
+    "description": "Accessible label of the group tree."
+  },
+  "panelSearchPlaceholder": {
+    "message": "Search groups and channels",
+    "description": "Placeholder/label of the side panel search field."
+  },
+  "panelAddPageToGroup": {
+    "message": "Add page to a group",
+    "description": "Accessible label of the add-page button."
+  },
+  "panelAddPage": {
+    "message": "Add page",
+    "description": "Button/tooltip/dialog title for saving a web page into a group."
+  },
+  "panelGroupsFound_one": {
+    "message": "$COUNT$ group found",
+    "description": "Screen reader announcement of search results (singular).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "panelGroupsFound_other": {
+    "message": "$COUNT$ groups found",
+    "description": "Screen reader announcement of search results (plural).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "panelDeleteGroupTitle": {
+    "message": "Delete group?",
+    "description": "Confirm dialog title for deleting a group."
+  },
+  "panelDeleteGroupDescription": {
+    "message": "“$NAME$” and its channel list will be permanently deleted. This can't be undone.",
+    "description": "Confirm dialog text. $NAME$ is the group name.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "panelDeleteGroupConfirm": {
+    "message": "Delete group",
+    "description": "Confirm button for deleting a group."
+  },
+  "panelRemoveChannelTitle": {
+    "message": "Remove from group?",
+    "description": "Confirm dialog title for removing a channel."
+  },
+  "panelRemoveChannelDescription": {
+    "message": "“$NAME$” will be removed from this group.",
+    "description": "Confirm dialog text. $NAME$ is the channel name.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "panelRemoveChannelConfirm": {
+    "message": "Remove",
+    "description": "Confirm button for removing a channel."
+  },
+  "panelNewGroup": {
+    "message": "New group",
+    "description": "Header button that opens Nestfeed to create a group."
+  },
+  "panelOpensNestfeed": {
+    "message": "Opens nestfeed.app",
+    "description": "Tooltip of the new-group button."
+  },
+  "panelAccountMenu": {
+    "message": "Account menu for $EMAIL$",
+    "description": "Accessible label of the avatar button.",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "panelOpenDashboard": {
+    "message": "Open dashboard",
+    "description": "Account menu item."
+  },
+  "panelExtensionOptions": {
+    "message": "Extension options",
+    "description": "Account menu item."
+  },
+  "panelSupportNestfeed": {
+    "message": "Support Nestfeed",
+    "description": "Account menu item."
+  },
+  "panelSignOut": {
+    "message": "Sign out",
+    "description": "Account menu item."
+  },
+  "panelSignOutError": {
+    "message": "Couldn't sign out",
+    "description": "Toast when signing out fails."
+  },
+  "addPageAdded": {
+    "message": "Page added",
+    "description": "Toast after saving a page."
+  },
+  "addPageAddedTo": {
+    "message": "$HOST$ was added to $GROUP$.",
+    "description": "Toast description. $HOST$ is a website host name, $GROUP$ the group name.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Reading"
+      }
+    }
+  },
+  "addPageDescription": {
+    "message": "Save any web page to a group to find it next to your channels.",
+    "description": "Add page dialog description."
+  },
+  "addPageError": {
+    "message": "Couldn't add this page.",
+    "description": "Error when saving a page fails."
+  },
+  "addPageUrlLabel": {
+    "message": "Page URL",
+    "description": "Label of the URL field."
+  },
+  "addPageUseCurrentTab": {
+    "message": "Use current tab",
+    "description": "Link that fills the URL with the current tab."
+  },
+  "addPageInvalidUrl": {
+    "message": "Enter a valid web address.",
+    "description": "Validation error for the URL field."
+  },
+  "addPageFilterGroups": {
+    "message": "Filter groups",
+    "description": "Placeholder of the group filter field."
+  },
+  "addPageCreateGroupFirst": {
+    "message": "Create a group first to save pages.",
+    "description": "Shown when there are no groups to save into."
+  },
+  "addPageNoGroupsMatch": {
+    "message": "No groups match “$QUERY$”.",
+    "description": "Shown when the group filter has no results.",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "news"
+      }
+    }
+  },
+  "channelTypeYoutube": {
+    "message": "YouTube",
+    "description": "Content type of a saved item (a YouTube channel)."
+  },
+  "channelTypeAnime": {
+    "message": "Crunchyroll",
+    "description": "Content type of a saved item (a Crunchyroll series)."
+  },
+  "channelTypeWebsite": {
+    "message": "Website",
+    "description": "Content type of a saved item (a web page)."
+  },
+  "channelOpensInNewTabTyped": {
+    "message": "($TYPE$, opens in a new tab)",
+    "description": "Screen reader hint after a link. $TYPE$ is YouTube, Crunchyroll or Website.",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "YouTube"
+      }
+    }
+  },
+  "channelOpensInNewTab": {
+    "message": "(opens in a new tab)",
+    "description": "Screen reader hint after a link."
+  },
+  "channelLinkCopied": {
+    "message": "Link copied",
+    "description": "Toast after copying a link."
+  },
+  "channelCopyLinkError": {
+    "message": "Couldn't copy the link",
+    "description": "Toast when copying a link fails."
+  },
+  "channelMoreActions": {
+    "message": "More actions for $NAME$",
+    "description": "Accessible label of a channel's menu button.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "channelOpenInNewTab": {
+    "message": "Open in new tab",
+    "description": "Channel menu item."
+  },
+  "channelCopyLink": {
+    "message": "Copy link",
+    "description": "Channel menu item."
+  },
+  "channelRemoveFromGroup": {
+    "message": "Remove from group",
+    "description": "Channel menu item."
+  },
+  "panelChannelSearchFailed": {
+    "message": "Channel search failed",
+    "description": "Error when the channel search fails."
+  },
+  "commonGroupFallback": {
+    "message": "group",
+    "description": "Stand-in when a group's name is unknown, used inside sentences like “Moved X to group”."
+  },
+  "panelCantReach": {
+    "message": "Can't reach Nestfeed",
+    "description": "Side panel error when the API is unreachable."
+  },
+  "panelCantReachDescription": {
+    "message": "Check your internet connection and try again.",
+    "description": "Side panel error description when offline."
+  },
+  "panelSubGroups": {
+    "message": "$NAME$ sub-groups",
+    "description": "Accessible label of a group's list of sub-groups.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "panelGroupMoreActions": {
+    "message": "More actions for $NAME$",
+    "description": "Accessible label of a group's menu button.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "panelAddPageToThisGroup": {
+    "message": "Add page to group",
+    "description": "Group menu item."
+  },
+  "panelOpenInNestfeed": {
+    "message": "Open in Nestfeed",
+    "description": "Group menu item."
+  },
+  "commonDelete": {
+    "message": "Delete",
+    "description": "Default confirm button of a destructive dialog."
+  },
+  "quickAddThisChannel": {
+    "message": "This channel",
+    "description": "Quick add panel title when the channel name is unknown."
+  },
+  "quickAddSaveToGroups": {
+    "message": "Save to your groups",
+    "description": "Quick add panel subtitle when the channel handle is unknown."
+  },
+  "quickAddFinding": {
+    "message": "Finding the channel…",
+    "description": "Quick add panel while the channel is being identified."
+  },
+  "quickAddDetectError": {
+    "message": "Couldn't detect the channel on this page. Wait for the page to finish loading and try again.",
+    "description": "Quick add panel when the channel can't be identified."
+  },
+  "quickAddSearchPlaceholder": {
+    "message": "Search or create a group…",
+    "description": "Quick add search field placeholder."
+  },
+  "quickAddNamePlaceholder": {
+    "message": "Name a new group…",
+    "description": "Quick add search field placeholder when there are no groups."
+  },
+  "quickAddSearchLabel": {
+    "message": "Search or create a group",
+    "description": "Accessible label of the quick add search field."
+  },
+  "quickAddFirstGroupHint": {
+    "message": "Type a name above to create your first group.",
+    "description": "Quick add empty state."
+  },
+  "quickAddNotInAnyGroup": {
+    "message": "Not in any group",
+    "description": "Quick add footer when the channel is in no group."
+  },
+  "quickAddSavedIn_one": {
+    "message": "Saved in $COUNT$ group",
+    "description": "Quick add footer (singular).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "quickAddSavedIn_other": {
+    "message": "Saved in $COUNT$ groups",
+    "description": "Quick add footer (plural).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "quickAddCreate": {
+    "message": "Create “$NAME$”",
+    "description": "Quick add option that creates a group with the typed name. $NAME$ is shown in bold.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Cooking"
+      }
+    }
+  },
+  "quickAddAddedTo": {
+    "message": "Added to $GROUP$",
+    "description": "Toast after adding a channel to a group.",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "quickAddAddError": {
+    "message": "Couldn't add to $GROUP$",
+    "description": "Toast when adding a channel fails.",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "quickAddRemovedFrom": {
+    "message": "Removed from $GROUP$",
+    "description": "Toast after removing a channel from a group.",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "quickAddRemoveError": {
+    "message": "Couldn't remove from $GROUP$",
+    "description": "Toast when removing a channel fails.",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "quickAddCreated": {
+    "message": "Created $GROUP$",
+    "description": "Toast after creating a group.",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Cooking"
+      }
+    }
+  },
+  "quickAddCreateError": {
+    "message": "Couldn't create group",
+    "description": "Toast when creating a group fails."
+  },
+  "sidebarHeading": {
+    "message": "My groups",
+    "description": "Heading of the Nestfeed section in YouTube's left sidebar."
+  },
+  "sidebarHeadingShort": {
+    "message": "Groups",
+    "description": "Short label under the Nestfeed icon in YouTube's collapsed (mini) sidebar. Keep it very short."
+  },
+  "sidebarDropHint": {
+    "message": "Drop on a group",
+    "description": "Hint shown in the sidebar heading while a YouTube link is being dragged."
+  },
+  "sidebarExpandAll": {
+    "message": "Expand all groups",
+    "description": "Sidebar header button."
+  },
+  "sidebarShowFewer": {
+    "message": "Show fewer",
+    "description": "Sidebar button that hides the extra groups (like YouTube's own “Show fewer”)."
+  },
+  "sidebarShowMore_one": {
+    "message": "Show $COUNT$ more",
+    "description": "Sidebar button that reveals hidden groups (singular).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "sidebarShowMore_other": {
+    "message": "Show $COUNT$ more",
+    "description": "Sidebar button that reveals hidden groups (plural).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "sidebarSignedOutDescription": {
+    "message": "See your channel groups here",
+    "description": "Sidebar row shown when signed out (below “Sign in to Nestfeed”)."
+  },
+  "sidebarCreateFirstGroup": {
+    "message": "Create your first group",
+    "description": "Sidebar row shown when the user has no groups."
+  },
+  "sidebarCreateFirstGroupDescription": {
+    "message": "Organize channels into groups",
+    "description": "Sidebar row description when the user has no groups."
+  },
+  "sidebarClickToRetry": {
+    "message": "Click to try again",
+    "description": "Sidebar error row description."
+  },
+  "sidebarCollapseGroup": {
+    "message": "Collapse $NAME$",
+    "description": "Accessible label of a group's chevron when expanded. $NAME$ is the group name.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "sidebarExpandGroup": {
+    "message": "Expand $NAME$",
+    "description": "Accessible label of a group's chevron when collapsed. $NAME$ is the group name.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "sidebarShowInSidebar": {
+    "message": "Show in sidebar",
+    "description": "Mini sidebar flyout: opens the full sidebar at the Nestfeed section."
+  },
+  "sidebarRailUnread": {
+    "message": "$LABEL$, $UNREAD$",
+    "description": "Accessible label of the mini sidebar entry with new videos, e.g. “Groups, 3 new videos since your last visit”.",
+    "placeholders": {
+      "label": {
+        "content": "$1",
+        "example": "Groups"
+      },
+      "unread": {
+        "content": "$2",
+        "example": "3 new videos since your last visit"
+      }
+    }
+  },
+  "sidebarUnread_one": {
+    "message": "$COUNT$ new video since your last visit",
+    "description": "Unread badge label (singular).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "sidebarUnread_other": {
+    "message": "$COUNT$ new videos since your last visit",
+    "description": "Unread badge label (plural).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "moveMenuGroup": {
+    "message": "Move $NAME$…",
+    "description": "Accessible label/tooltip of a group's move menu button.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "moveMenuChannel": {
+    "message": "Move $NAME$…",
+    "description": "Accessible label/tooltip of a channel's move menu button.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "websiteTitle": {
+    "message": "Save page to a group",
+    "description": "Title of the save-page dialog opened on any website."
+  },
+  "websiteDescription": {
+    "message": "Keep this page in one of your Nestfeed groups.",
+    "description": "Description of the save-page dialog."
+  },
+  "websiteSaveError": {
+    "message": "Couldn't save this page",
+    "description": "Toast when saving a page fails."
+  },
+  "websiteSavedTo": {
+    "message": "Saved to $GROUP$",
+    "description": "Confirmation after saving a page. $GROUP$ is the group name.",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Reading"
+      }
+    }
+  },
+  "commonSearchGroups": {
+    "message": "Search groups",
+    "description": "Accessible label of a group search field."
+  },
+  "commonSearchGroupsPlaceholder": {
+    "message": "Search groups…",
+    "description": "Placeholder of a group search field."
+  },
+  "commonCreateAGroup": {
+    "message": "Create a group",
+    "description": "Link that opens Nestfeed to create a group."
+  },
+  "commonNoGroupsMatch": {
+    "message": "No groups match “$QUERY$”",
+    "description": "Shown when a group search has no results. $QUERY$ is the search text.",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "news"
+      }
+    }
+  },
+  "toastNotifications": {
+    "message": "Notifications",
+    "description": "Accessible label of the toast list."
+  },
+  "toastDismiss": {
+    "message": "Dismiss notification",
+    "description": "Accessible label of a toast's close button."
   }
 }

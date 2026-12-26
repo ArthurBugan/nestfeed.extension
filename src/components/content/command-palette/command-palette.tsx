@@ -68,6 +68,7 @@ import {
 import { goToChannel, goToGroupFeed, openGroupOnNestfeed } from "./navigate"
 import { readPageChannel, type PageChannel } from "./page-channel"
 import { loadRecents, saveRecent } from "./recents"
+import { t, tp, tParts } from "@/lib/i18n"
 
 /** The deepest focused element, through open shadow roots. */
 function deepActiveElement(): HTMLElement | null {
@@ -170,13 +171,13 @@ const ACTION_ICONS: Record<ActionId, typeof FolderPlus> = {
 function buildActions(page: PageChannel | null, signedIn: boolean): ActionItem[] {
   const actions: ActionItem[] = []
   if (page && signedIn) {
-    const name = page.info.channelName || "this channel"
+    const name = page.info.channelName || t("paletteThisChannel")
     actions.push({
       kind: "action",
       key: "action:add-channel",
       id: "add-channel",
-      label: `Add ${name} to group…`,
-      keywords: "add channel group save subscribe current"
+      label: t("paletteAddChannel", name),
+      keywords: t("paletteAddChannelKeywords")
     })
   }
   actions.push(
@@ -184,23 +185,23 @@ function buildActions(page: PageChannel | null, signedIn: boolean): ActionItem[]
       kind: "action",
       key: "action:save-page",
       id: "save-page",
-      label: "Save this page to a group",
-      keywords: "bookmark website link add",
+      label: t("paletteSavePage"),
+      keywords: t("paletteSavePageKeywords"),
       hint: ADD_WEBSITE_SHORTCUT
     },
     {
       kind: "action",
       key: "action:side-panel",
       id: "side-panel",
-      label: "Open side panel",
-      keywords: "sidebar panel nestfeed"
+      label: t("paletteOpenSidePanel"),
+      keywords: t("paletteOpenSidePanelKeywords")
     },
     {
       kind: "action",
       key: "action:manage-groups",
       id: "manage-groups",
-      label: "Manage groups on Nestfeed",
-      keywords: "dashboard edit create settings nestfeed.app"
+      label: t("paletteManageGroups"),
+      keywords: t("paletteManageGroupsKeywords")
     }
   )
   return actions
@@ -263,7 +264,7 @@ function CommandPalette({ shortcutLabel, onClose }: { shortcutLabel: string; onC
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Nestfeed command palette"
+        aria-label={t("paletteLabel")}
         className="relative flex max-h-[min(560px,76vh)] w-full max-w-[640px] flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-2xl outline-none animate-in fade-in-0 zoom-in-95">
         {mode.kind === "list" ? (
           <PaletteList
@@ -406,8 +407,8 @@ function PaletteList({
         if (!ok)
           toast({
             variant: "info",
-            title: "Open the side panel from the toolbar",
-            description: "Click the Nestfeed icon in your browser's toolbar to open the side panel."
+            title: t("paletteSidePanelToolbar"),
+            description: t("paletteSidePanelToolbarDescription")
           })
         return
       }
@@ -465,7 +466,7 @@ function PaletteList({
           ref={inputRef}
           type="text"
           role="combobox"
-          aria-label="Search groups, channels and actions"
+          aria-label={t("paletteSearchLabel")}
           aria-expanded
           aria-controls={listId}
           aria-autocomplete="list"
@@ -475,7 +476,7 @@ function PaletteList({
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={signedIn ? "Search groups, channels and actions…" : "Search actions…"}
+          placeholder={signedIn ? t("paletteSearchPlaceholder") : t("paletteSearchActionsPlaceholder")}
           className="h-14 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
         />
         <Kbd>Esc</Kbd>
@@ -485,11 +486,11 @@ function PaletteList({
         ref={listRef}
         id={listId}
         role="listbox"
-        aria-label="Results"
+        aria-label={t("paletteResultsLabel")}
         className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
         {!userLoading && !signedIn && (
           <div className="mx-1 mb-2 flex items-center justify-between gap-3 rounded-lg border bg-muted/40 px-3 py-2.5 text-sm">
-            <span className="text-muted-foreground">Sign in to search your groups and channels.</span>
+            <span className="text-muted-foreground">{t("paletteSignInHint")}</span>
             <button
               type="button"
               tabIndex={-1}
@@ -498,7 +499,7 @@ function PaletteList({
                 openDashboard()
               }}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 font-medium text-primary hover:bg-accent">
-              <LogIn className="size-4" aria-hidden /> Sign in
+              <LogIn className="size-4" aria-hidden /> {t("commonSignIn")}
             </button>
           </div>
         )}
@@ -538,45 +539,45 @@ function PaletteList({
 
         {!loadingGroups && flat.length === 0 && (
           <p className="px-3 py-10 text-center text-sm text-muted-foreground" role="status">
-            No results for “{query.trim()}”
+            {t("paletteNoResults", query.trim())}
           </p>
         )}
 
         {signedIn && groupsQuery.isError && (
           <p className="px-3 py-3 text-center text-sm text-muted-foreground">
-            Couldn't load your groups.{" "}
+            {t("paletteGroupsLoadError")}{" "}
             <button type="button" tabIndex={-1} className="font-medium text-primary" onClick={() => groupsQuery.refetch()}>
-              Try again
+              {t("commonTryAgain")}
             </button>
           </p>
         )}
       </div>
 
       <div className="sr-only" aria-live="polite">
-        {loadingGroups ? "Loading" : `${flat.length} result${flat.length === 1 ? "" : "s"}`}
+        {loadingGroups ? t("commonLoading") : tp("paletteResults", flat.length)}
       </div>
 
       <div className="flex items-center gap-4 border-t bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <Kbd>↑</Kbd>
-          <Kbd>↓</Kbd> navigate
+          <Kbd>↓</Kbd> {t("paletteHintNavigate")}
         </span>
         <span className="flex items-center gap-1.5">
           <Kbd>
             <CornerDownLeft className="size-3" aria-hidden />
           </Kbd>
-          {activeItem?.kind === "group" ? "open feed" : "open"}
+          {activeItem?.kind === "group" ? t("paletteHintOpenFeed") : t("paletteHintOpen")}
         </span>
         {activeItem && activeItem.kind !== "action" && (
           <span className="flex items-center gap-1.5">
             <Kbd>⇧↵</Kbd>
-            {activeItem.kind === "group" ? "open on Nestfeed" : "new tab"}
+            {activeItem.kind === "group" ? t("paletteHintOpenOnNestfeed") : t("paletteHintNewTab")}
           </span>
         )}
         <span className="hidden items-center gap-1.5 sm:flex">
-          <Kbd>Tab</Kbd> next section
+          <Kbd>Tab</Kbd> {t("paletteHintNextSection")}
         </span>
-        <span className="ml-auto flex items-center gap-1.5" title="Change it at chrome://extensions/shortcuts">
+        <span className="ml-auto flex items-center gap-1.5" title={t("paletteChangeShortcutTitle")}>
           Nestfeed <Kbd>{shortcutLabel}</Kbd>
         </span>
       </div>
@@ -624,8 +625,21 @@ function Option({
         </p>
         {secondary && (
           <p className="truncate text-xs text-muted-foreground">
-            {item.kind === "channel" && <span className="sr-only">In </span>}
-            <Highlighted text={secondary} indices={ranked.highlightSecondary} />
+            {item.kind === "channel" ? (
+              tParts("paletteChannelIn", [
+                <Highlighted text={secondary} indices={ranked.highlightSecondary} />
+              ]).map((part, i) =>
+                typeof part === "string" ? (
+                  <span key={i} className="sr-only">
+                    {part}
+                  </span>
+                ) : (
+                  <Fragment key={i}>{part}</Fragment>
+                )
+              )
+            ) : (
+              <Highlighted text={secondary} indices={ranked.highlightSecondary} />
+            )}
           </p>
         )}
       </div>
@@ -655,10 +669,10 @@ function ItemMeta({ item, active }: { item: PaletteItem; active: boolean }) {
   if (item.kind === "group") {
     text =
       item.subgroupCount > 0
-        ? `${item.subgroupCount} subgroup${item.subgroupCount === 1 ? "" : "s"}`
-        : `${item.channelCount} channel${item.channelCount === 1 ? "" : "s"}`
+        ? tp("paletteSubgroups", item.subgroupCount)
+        : tp("channelsCount", item.channelCount)
   } else if (item.kind === "channel" && item.external) {
-    text = <ExternalLink className="size-3.5" aria-label="Opens in a new tab" />
+    text = <ExternalLink className="size-3.5" aria-label={t("commonOpensInNewTab")} />
   } else if (item.kind === "action" && item.hint) {
     text = <Kbd>{item.hint}</Kbd>
   }
@@ -698,7 +712,7 @@ function Kbd({ children }: { children: ReactNode }) {
 
 function ListSkeleton() {
   return (
-    <div className="space-y-1 p-1" role="status" aria-label="Loading groups">
+    <div className="space-y-1 p-1" role="status" aria-label={t("commonLoadingGroups")}>
       {[64, 48, 56].map((width) => (
         <div key={width} className="flex h-12 items-center gap-3 px-3">
           <span className="size-8 animate-pulse rounded-md bg-muted" />
@@ -719,7 +733,8 @@ function QuickAddView({ page, onBack, onClose }: { page: PageChannel; onBack: ()
         type="button"
         onClick={onBack}
         className="flex items-center gap-1.5 self-start px-4 pt-3 pb-1 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:text-foreground">
-        <ArrowLeft className="size-3.5" aria-hidden /> Back <span className="sr-only">to the command palette</span>
+        <ArrowLeft className="size-3.5" aria-hidden /> {t("paletteBack")}{" "}
+        <span className="sr-only">{t("paletteBackHint")}</span>
         <span className="ml-1">
           <Kbd>Esc</Kbd>
         </span>

@@ -8,7 +8,6 @@ import { useContentContext } from "../content-root"
 import { GroupIcon } from "../group-icon"
 import { YOUTUBE_FONT, openDashboard } from "../lib/constants"
 import { flattenGroupTree, type GroupNode } from "../lib/group-tree"
-import { t } from "../lib/i18n"
 import { iconColor } from "../lib/icons"
 import { openFullGuide, readMiniGuideStyle, requestGroupFeed } from "./guide-dom"
 import { REVEAL_SECTION_EVENT } from "./nestfeed-sidebar"
@@ -17,6 +16,7 @@ import { UnreadBadge, unreadLabel } from "./unread-badge"
 import { useSidebarData } from "./use-sidebar-data"
 import { useUnreadCounts } from "./use-unread"
 import { compactCount, yt } from "./yt-styles"
+import { t } from "@/lib/i18n"
 
 /** Opens the full guide and scrolls our section into view (optionally expanding a group). */
 export function revealInGuide(groupId?: string) {
@@ -64,7 +64,7 @@ export function MiniGuideEntry() {
   const labels = useRailStyle(ref)
   const [open, setOpen] = useState(false)
   const { overlay } = useContentContext()
-  const label = t("sidebar_groups_short", "Groups")
+  const label = t("sidebarHeadingShort")
   const railUnread = useRailUnread()
 
   return (
@@ -73,7 +73,7 @@ export function MiniGuideEntry() {
         <button
           ref={ref}
           type="button"
-          aria-label={railUnread > 0 ? `${label}, ${unreadLabel(railUnread)}` : label}
+          aria-label={railUnread > 0 ? t("sidebarRailUnread", [label, unreadLabel(railUnread)]) : label}
           title={labels ? undefined : label}
           style={{ fontFamily: YOUTUBE_FONT }}
           className={cn(
@@ -145,7 +145,7 @@ function MiniGuideGroups({ onDone }: { onDone: () => void }) {
   return (
     <div className={cn("px-2", yt.text)}>
       <p className="flex h-9 items-center px-3 text-base font-bold">
-        {t("sidebar_groups", "My groups")}
+        {t("sidebarHeading")}
       </p>
       <div className="max-h-[min(60vh,420px)] overflow-y-auto overscroll-contain">
         {data.isLoading ? (
@@ -153,7 +153,7 @@ function MiniGuideGroups({ onDone }: { onDone: () => void }) {
         ) : !data.signedIn ? (
           <SignedOutRow onSignIn={openDashboard} />
         ) : data.isError ? (
-          <ErrorRow title="Couldn't load your groups" onRetry={data.refetch} />
+          <ErrorRow title={t("commonGroupsLoadError")} onRetry={data.refetch} />
         ) : groups.length === 0 ? (
           <EmptyGroupsRow onCreate={openDashboard} />
         ) : (
@@ -189,7 +189,7 @@ function MiniGuideGroups({ onDone }: { onDone: () => void }) {
             }}
             className={cn(yt.row, "cursor-pointer gap-4", yt.hoverBg, yt.pressBg, yt.focus)}>
             <PanelLeftOpen aria-hidden className="size-6 shrink-0" strokeWidth={1.5} />
-            <span className="truncate">Show in sidebar</span>
+            <span className="truncate">{t("sidebarShowInSidebar")}</span>
           </button>
         </>
       )}

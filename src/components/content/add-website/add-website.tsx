@@ -17,6 +17,7 @@ import { buildGroupTree, filterGroups, flattenGroupTree } from "../lib/group-tre
 import { iconColor } from "../lib/icons"
 import { SearchField } from "../search-field"
 import { useToast } from "../toast"
+import { t } from "@/lib/i18n"
 
 const isMac = /mac|iphone|ipad/i.test(navigator.userAgent)
 export const ADD_WEBSITE_SHORTCUT = isMac ? "⌘⇧1" : "Ctrl+Shift+1"
@@ -63,13 +64,13 @@ export function AddWebsiteLauncher({ cssText }: { cssText: string }) {
         onOpenChange={setOpen}
         title={
           <span className="flex items-center justify-between gap-3">
-            Save page to a group
+            {t("websiteTitle")}
             <kbd className="rounded border bg-muted px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted-foreground">
               {ADD_WEBSITE_SHORTCUT}
             </kbd>
           </span>
         }
-        description="Keep this page in one of your Nestfeed groups.">
+        description={t("websiteDescription")}>
         <AddWebsiteBody onDone={() => setOpen(false)} />
       </ContentDialog>
     </ContentRoot>
@@ -132,9 +133,9 @@ function AddWebsiteBody({ onDone }: { onDone: () => void }) {
     } catch (error) {
       toast({
         variant: "error",
-        title: "Couldn't save this page",
+        title: t("websiteSaveError"),
         description:
-          (error as { message?: string } | null)?.message || "Please try again."
+          (error as { message?: string } | null)?.message || t("commonPleaseTryAgain")
       })
     } finally {
       setSubmitting(false)
@@ -147,7 +148,7 @@ function AddWebsiteBody({ onDone }: { onDone: () => void }) {
         <div className="mb-3 grid size-12 place-items-center rounded-full bg-primary/15 text-primary animate-in zoom-in-95">
           <Check className="size-6" strokeWidth={2.5} aria-hidden />
         </div>
-        <p className="text-sm font-semibold">Saved to {savedTo}</p>
+        <p className="text-sm font-semibold">{t("websiteSavedTo", savedTo)}</p>
       </div>
     )
   }
@@ -160,7 +161,7 @@ function AddWebsiteBody({ onDone }: { onDone: () => void }) {
     return (
       <div className="px-5 pb-5">
         <Button className="w-full" onClick={openDashboard} data-autofocus>
-          <LogIn /> Sign in to Nestfeed
+          <LogIn /> {t("commonSignInToNestfeed")}
         </Button>
       </div>
     )
@@ -190,14 +191,14 @@ function AddWebsiteBody({ onDone }: { onDone: () => void }) {
       </div>
 
       <fieldset className="border-t">
-        <legend className="sr-only">Group</legend>
+        <legend className="sr-only">{t("commonGroup")}</legend>
         {groups.length > 6 && (
           <div className="px-5 pt-3">
             <SearchField
               value={query}
               onValueChange={setQuery}
-              placeholder="Search groups…"
-              aria-label="Search groups"
+              placeholder={t("commonSearchGroupsPlaceholder")}
+              aria-label={t("commonSearchGroups")}
               data-autofocus
             />
           </div>
@@ -207,9 +208,9 @@ function AddWebsiteBody({ onDone }: { onDone: () => void }) {
           <ListSkeleton />
         ) : groupsQuery.isError ? (
           <div className="flex flex-col items-center gap-2 px-6 py-8 text-center">
-            <p className="text-sm font-medium">Couldn't load your groups</p>
+            <p className="text-sm font-medium">{t("commonGroupsLoadError")}</p>
             <Button type="button" variant="ghost" size="sm" onClick={() => groupsQuery.refetch()}>
-              Try again
+              {t("commonTryAgain")}
             </Button>
           </div>
         ) : groups.length === 0 ? (
@@ -217,19 +218,19 @@ function AddWebsiteBody({ onDone }: { onDone: () => void }) {
             <div className="mb-3 grid size-10 place-items-center rounded-lg border bg-card text-muted-foreground shadow-xs">
               <FolderPlus className="size-5" aria-hidden />
             </div>
-            <p className="text-sm font-semibold">No groups yet</p>
+            <p className="text-sm font-semibold">{t("commonNoGroupsYet")}</p>
             <Button type="button" variant="link" size="sm" onClick={openDashboard}>
-              Create a group
+              {t("commonCreateAGroup")}
             </Button>
           </div>
         ) : (
           <div
             role="radiogroup"
-            aria-label="Groups"
+            aria-label={t("commonGroups")}
             className="scrollbar-thin max-h-[260px] overflow-y-auto overscroll-contain p-2">
             {visible.length === 0 && (
               <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-                No groups match “{query}”
+                {t("commonNoGroupsMatch", query)}
               </p>
             )}
             {visible.map((group) => (
@@ -264,11 +265,11 @@ function AddWebsiteBody({ onDone }: { onDone: () => void }) {
 
       <div className="flex justify-end gap-2 border-t bg-muted/40 px-5 py-3">
         <Button type="button" variant="ghost" size="sm" onClick={onDone}>
-          Cancel
+          {t("commonCancel")}
         </Button>
         <Button type="submit" size="sm" disabled={!selectedGroup || submitting}>
           {submitting && <Loader2 className="animate-spin" />}
-          {submitting ? "Saving…" : "Save to group"}
+          {submitting ? t("commonSaving") : t("commonSaveToGroup")}
         </Button>
       </div>
     </form>
@@ -277,7 +278,7 @@ function AddWebsiteBody({ onDone }: { onDone: () => void }) {
 
 function ListSkeleton() {
   return (
-    <div className="space-y-1 p-2" role="status" aria-label="Loading">
+    <div className="space-y-1 p-2" role="status" aria-label={t("commonLoading")}>
       {[70, 55, 62].map((width) => (
         <div key={width} className="flex h-10 items-center gap-3 px-3">
           <span className="size-7 animate-pulse rounded-md bg-muted" />

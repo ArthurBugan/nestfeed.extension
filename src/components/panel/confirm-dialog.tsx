@@ -9,6 +9,7 @@ import {
   DialogTitle
 } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 interface ConfirmDialogProps {
   open: boolean
@@ -29,8 +30,8 @@ export function ConfirmDialog({
   title,
   description,
   onConfirm,
-  confirmText = "Delete",
-  cancelText = "Cancel",
+  confirmText = t("commonDelete"),
+  cancelText = t("commonCancel"),
   variant = "destructive",
   pending = false
 }: ConfirmDialogProps) {

@@ -21,6 +21,7 @@ import { useActiveTab } from "./hooks/use-active-tab"
 import { useAddPage } from "./hooks/use-add-page"
 import { getErrorMessage, hostnameOf, normalizeUrl } from "./lib/format"
 import { filterGroups, getParentPath, type PanelGroup } from "./lib/group-tree"
+import { t } from "@/lib/i18n"
 
 const FILTER_THRESHOLD = 8
 
@@ -81,9 +82,9 @@ export function AddPageDialog({
       { url: normalizedUrl, groupId },
       {
         onSuccess: () => {
-          toast.success("Page added", {
+          toast.success(t("addPageAdded"), {
             description: groupName
-              ? `${hostnameOf(normalizedUrl)} was added to ${groupName}.`
+              ? t("addPageAddedTo", [hostnameOf(normalizedUrl), groupName])
               : hostnameOf(normalizedUrl)
           })
           onOpenChange(false)
@@ -102,10 +103,10 @@ export function AddPageDialog({
             <span className="grid size-7 place-items-center rounded-md border bg-card text-muted-foreground">
               <Link2 className="size-4" aria-hidden="true" />
             </span>
-            Add page
+            {t("panelAddPage")}
           </DialogTitle>
           <DialogDescription>
-            Save any web page to a group to find it next to your channels.
+            {t("addPageDescription")}
           </DialogDescription>
         </DialogHeader>
 
@@ -114,14 +115,14 @@ export function AddPageDialog({
             <Alert variant="destructive">
               <CircleAlert />
               <AlertDescription>
-                {getErrorMessage(addPage.error, "Couldn't add this page.")}
+                {getErrorMessage(addPage.error, t("addPageError"))}
               </AlertDescription>
             </Alert>
           )}
 
           <div className="grid gap-1.5">
             <div className="flex items-center justify-between gap-2">
-              <Label htmlFor={urlId}>Page URL</Label>
+              <Label htmlFor={urlId}>{t("addPageUrlLabel")}</Label>
               {activeTab && url !== activeTab.url && (
                 <Button
                   type="button"
@@ -132,7 +133,7 @@ export function AddPageDialog({
                     setUrl(activeTab.url)
                     setTouched(false)
                   }}>
-                  Use current tab
+                  {t("addPageUseCurrentTab")}
                 </Button>
               )}
             </div>
@@ -154,14 +155,14 @@ export function AddPageDialog({
             />
             {urlInvalid && (
               <p id={`${urlId}-error`} className="text-xs text-destructive">
-                Enter a valid web address.
+                {t("addPageInvalidUrl")}
               </p>
             )}
           </div>
 
           <div className="grid gap-1.5">
             <span id={groupLabelId} className="text-sm font-medium">
-              Group
+              {t("commonGroup")}
             </span>
             {groups.length > FILTER_THRESHOLD && (
               <div className="relative">
@@ -172,8 +173,8 @@ export function AddPageDialog({
                 <Input
                   value={groupFilter}
                   onChange={(e) => setGroupFilter(e.target.value)}
-                  placeholder="Filter groups"
-                  aria-label="Filter groups"
+                  placeholder={t("addPageFilterGroups")}
+                  aria-label={t("addPageFilterGroups")}
                   className="h-8 pl-8"
                 />
               </div>
@@ -184,11 +185,11 @@ export function AddPageDialog({
               className="scrollbar-thin max-h-48 overflow-y-auto rounded-lg border bg-card p-1">
               {groups.length === 0 ? (
                 <p className="px-2 py-6 text-center text-sm text-muted-foreground">
-                  Create a group first to save pages.
+                  {t("addPageCreateGroupFirst")}
                 </p>
               ) : visibleGroups.length === 0 ? (
                 <p className="px-2 py-6 text-center text-sm text-muted-foreground">
-                  No groups match “{groupFilter}”.
+                  {t("addPageNoGroupsMatch", groupFilter)}
                 </p>
               ) : (
                 visibleGroups.map((group) => {
@@ -237,11 +238,11 @@ export function AddPageDialog({
               size="sm"
               onClick={() => onOpenChange(false)}
               disabled={addPage.isPending}>
-              Cancel
+              {t("commonCancel")}
             </Button>
             <Button type="submit" size="sm" disabled={!canSubmit}>
               {addPage.isPending && <Loader2 className="animate-spin" />}
-              {addPage.isPending ? "Adding…" : "Add to group"}
+              {addPage.isPending ? t("commonAdding") : t("commonAddToGroup")}
             </Button>
           </DialogFooter>
         </form>

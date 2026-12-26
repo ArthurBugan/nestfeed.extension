@@ -11,6 +11,7 @@ import type { ChannelInfo } from "../lib/youtube"
 import { useQuickAdd } from "../quick-add/use-quick-add"
 import { badgeDescription, badgeLabel } from "./channel-index"
 import { QuickAddPopover } from "./quick-add-popover"
+import { t } from "@/lib/i18n"
 
 /**
  * - watch:   owner row under the video (next to Subscribe/Join)
@@ -49,7 +50,7 @@ export function ChannelQuickAddPill({
   const triggerRef = useRef<HTMLButtonElement>(null)
 
   const memberGroups = quickAdd.groups.filter((group) => quickAdd.memberships.has(group.id))
-  const label = memberGroups.length === 0 ? "Add to group" : badgeLabel(memberGroups)
+  const label = memberGroups.length === 0 ? t("commonAddToGroup") : badgeLabel(memberGroups)
   const accessibleLabel = badgeDescription(memberGroups)
 
   return (

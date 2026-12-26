@@ -1,5 +1,7 @@
 import type { Channel } from "@/hooks/useQuery/useGroups"
 
+import { tp, uiLocale } from "@/lib/i18n"
+
 import { parseChannelIdentity } from "../lib/youtube"
 import type { FeedVideo } from "./rss"
 
@@ -91,7 +93,7 @@ const UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
 ]
 
 /** "3 hours ago", like YouTube's own metadata line. */
-export function formatRelativeTime(timestamp: number, now = Date.now(), locale = "en") {
+export function formatRelativeTime(timestamp: number, now = Date.now(), locale = uiLocale()) {
   if (!timestamp) return ""
   const seconds = Math.max(0, Math.round((now - timestamp) / 1000))
   const format = new Intl.RelativeTimeFormat(locale, { numeric: "always" })
@@ -104,10 +106,10 @@ export function formatRelativeTime(timestamp: number, now = Date.now(), locale =
 }
 
 /** "2.6M views" */
-export function formatViewCount(views: number | null, locale = "en") {
+export function formatViewCount(views: number | null, locale = uiLocale()) {
   if (views == null) return ""
   const compact = new Intl.NumberFormat(locale, { notation: "compact" }).format(views)
-  return `${compact} ${views === 1 ? "view" : "views"}`
+  return tp("feedViews", views, [], compact)
 }
 
 /* -------------------------------------------------------------------------- */

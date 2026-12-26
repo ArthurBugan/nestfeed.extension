@@ -11,6 +11,7 @@ import { useColorScheme } from "./hooks/use-color-scheme"
 import { LoginView } from "./login-view"
 import { PanelHeader } from "./panel-header"
 import { PanelSkeleton } from "./skeletons"
+import { t } from "@/lib/i18n"
 
 function isNetworkError(error: unknown) {
   return (
@@ -34,11 +35,11 @@ export function SidePanelApp() {
         <main className="flex min-h-screen items-center justify-center">
           <EmptyState
             icon={WifiOff}
-            title="Can't reach Nestfeed"
-            description="Check your internet connection and try again."
+            title={t("panelCantReach")}
+            description={t("panelCantReachDescription")}
             action={
               <Button size="sm" variant="outline" onClick={() => refetch()}>
-                Try again
+                {t("commonTryAgain")}
               </Button>
             }
           />

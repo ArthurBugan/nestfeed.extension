@@ -12,6 +12,7 @@ import {
 import { createPortal } from "react-dom"
 
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 /**
  * Small toast system for content scripts. Sonner and the Radix toaster used by
@@ -77,7 +78,7 @@ export function ToastProvider({
         toasts.length > 0 &&
         createPortal(
           <ol
-            aria-label="Notifications"
+            aria-label={t("toastNotifications")}
             className="fixed bottom-6 left-1/2 z-50 flex w-[min(360px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-2">
             {toasts.map((item) => (
               <ToastCard key={item.id} item={item} onDismiss={dismiss} />
@@ -154,7 +155,7 @@ function ToastCard({
       )}
       <button
         type="button"
-        aria-label="Dismiss notification"
+        aria-label={t("toastDismiss")}
         onClick={() => onDismiss(item.id)}
         className="-mr-1 grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50">
         <X className="size-3.5" />

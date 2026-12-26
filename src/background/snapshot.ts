@@ -29,6 +29,7 @@ import {
   type Snapshot,
   type SnapshotError
 } from "@/core/snapshot/store"
+import { t } from "@/lib/i18n"
 
 export interface SnapshotFetchers {
   fetchUser: () => Promise<User>
@@ -43,7 +44,7 @@ const defaultFetchers: SnapshotFetchers = {
 const toError = (error: unknown): SnapshotError => {
   const e = (error ?? {}) as Partial<ApiError>
   return {
-    message: typeof e.message === "string" ? e.message : "An error occurred",
+    message: typeof e.message === "string" ? e.message : t("apiGenericError"),
     status: typeof e.status === "number" ? e.status : 0
   }
 }

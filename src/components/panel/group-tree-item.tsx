@@ -28,6 +28,7 @@ import type { GroupNode, PanelGroup } from "./lib/group-tree"
 import { groupDashboardUrl, openExternal } from "./lib/links"
 import { GroupMoveItems } from "./move-menu-items"
 import { usePanelActions } from "./panel-actions"
+import { t, tp } from "@/lib/i18n"
 
 const INDENT_PX = 14
 
@@ -121,8 +122,7 @@ export function GroupTreeItem({
               )}
             </span>
             <span className="sr-only">
-              , {group.channelCount}{" "}
-              {group.channelCount === 1 ? "channel" : "channels"}
+              , {tp("channelsCount", group.channelCount)}
             </span>
           </CollapsibleTrigger>
 
@@ -136,7 +136,7 @@ export function GroupTreeItem({
 
         <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
           {children.length > 0 && (
-            <ul className="space-y-px pt-px" aria-label={`${group.name} sub-groups`}>
+            <ul className="space-y-px pt-px" aria-label={t("panelSubGroups", group.name)}>
               {children.map((child) => (
                 <GroupTreeItem
                   key={child.id}
@@ -175,7 +175,7 @@ function GroupMenu({ group }: { group: PanelGroup }) {
           variant="ghost"
           size="icon-xs"
           data-row-menu=""
-          aria-label={`More actions for ${group.name}`}
+          aria-label={t("panelGroupMoreActions", group.name)}
           className="absolute right-1 text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 group-focus-within/row:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100">
           <Ellipsis />
         </Button>
@@ -183,18 +183,18 @@ function GroupMenu({ group }: { group: PanelGroup }) {
       <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuItem onSelect={() => addPage(group.id)}>
           <Link2 />
-          Add page to group
+          {t("panelAddPageToThisGroup")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => openExternal(groupDashboardUrl(group.id))}>
           <ExternalLink />
-          Open in Nestfeed
+          {t("panelOpenInNestfeed")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <GroupMoveItems groupId={group.id} />
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onSelect={() => deleteGroup(group)}>
           <Trash2 />
-          Delete group
+          {t("panelDeleteGroupConfirm")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

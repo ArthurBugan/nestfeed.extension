@@ -27,11 +27,12 @@ import {
   type SocialProvider
 } from "./lib/links"
 import { LogoMark } from "./logo"
+import { t } from "@/lib/i18n"
 
 // zod/mini: same validation as the classic API at a fraction of the bundle size.
 const loginSchema = z.object({
-  email: z.email("Enter a valid email address"),
-  password: z.string().check(z.minLength(1, "Password required"), z.minLength(6, "Min 6 characters"))
+  email: z.email(t("loginInvalidEmail")),
+  password: z.string().check(z.minLength(1, t("loginPasswordRequired")), z.minLength(6, t("loginPasswordMin")))
 })
 
 type LoginValues = z.infer<typeof loginSchema>
@@ -67,7 +68,7 @@ export function LoginView({ onRecheck }: { onRecheck: () => void }) {
     } catch (error) {
       form.setError("root", {
         type: "manual",
-        message: getErrorMessage(error, "Login failed")
+        message: getErrorMessage(error, t("loginFailed"))
       })
     }
   }
@@ -84,9 +85,9 @@ export function LoginView({ onRecheck }: { onRecheck: () => void }) {
       <div className="w-full max-w-[340px]">
         <div className="mb-6 flex flex-col items-center text-center">
           <LogoMark className="mb-4 size-10" />
-          <h1 className="text-xl font-semibold tracking-tight">Welcome back</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{t("loginTitle")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Sign in to access your groups
+            {t("loginSubtitle")}
           </p>
         </div>
 
@@ -110,7 +111,7 @@ export function LoginView({ onRecheck }: { onRecheck: () => void }) {
 
           <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
             <span className="h-px flex-1 bg-border" />
-            or continue with email
+            {t("loginOrEmail")}
             <span className="h-px flex-1 bg-border" />
           </div>
 
@@ -131,13 +132,13 @@ export function LoginView({ onRecheck }: { onRecheck: () => void }) {
                 name="email"
                 render={({ field }) => (
                   <FormItem className="space-y-1.5">
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{t("loginEmail")}</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
                         type="email"
                         autoComplete="email"
-                        placeholder="you@example.com"
+                        placeholder={t("loginEmailPlaceholder")}
                       />
                     </FormControl>
                     <FormMessage className="text-xs" />
@@ -151,12 +152,12 @@ export function LoginView({ onRecheck }: { onRecheck: () => void }) {
                 render={({ field }) => (
                   <FormItem className="space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <FormLabel>Password</FormLabel>
+                      <FormLabel>{t("loginPassword")}</FormLabel>
                       <button
                         type="button"
                         onClick={() => openExternal(FORGOT_PASSWORD_URL)}
                         className="rounded text-xs text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50">
-                        Forgot password?
+                        {t("loginForgotPassword")}
                       </button>
                     </div>
                     <div className="relative">
@@ -175,7 +176,7 @@ export function LoginView({ onRecheck }: { onRecheck: () => void }) {
                         size="icon-sm"
                         className="absolute right-0.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:bg-transparent"
                         onClick={() => setShowPassword((v) => !v)}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        aria-label={showPassword ? t("loginHidePassword") : t("loginShowPassword")}
                         aria-pressed={showPassword}>
                         {showPassword ? <EyeOff /> : <Eye />}
                       </Button>
@@ -187,19 +188,19 @@ export function LoginView({ onRecheck }: { onRecheck: () => void }) {
 
               <Button type="submit" className="w-full" disabled={pending}>
                 {pending && <Loader2 className="animate-spin" />}
-                {pending ? "Signing in…" : "Sign in"}
+                {pending ? t("loginSigningIn") : t("commonSignIn")}
               </Button>
             </form>
           </Form>
         </div>
 
         <p className="mt-5 text-center text-sm text-muted-foreground">
-          New to Nestfeed?{" "}
+          {t("loginNewToNestfeed")}{" "}
           <button
             type="button"
             onClick={() => openExternal(REGISTER_URL)}
             className="rounded font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50">
-            Create an account
+            {t("loginCreateAccount")}
           </button>
         </p>
       </div>

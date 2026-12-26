@@ -32,6 +32,7 @@ import {
   SNAPSHOT_KEY,
   type Snapshot
 } from "./store"
+import { t } from "@/lib/i18n"
 
 const synced = new WeakSet<QueryClient>()
 
@@ -134,7 +135,7 @@ export async function groupsQueryFn(
   const snap = await snapshotFor(context, isSnapshotComplete)
   if (!snap) return fetchDirect()
   if (snap.status === "signed-out") throw unauthorized()
-  if (!snap.groups) throw snap.groupsError ?? { message: "An error occurred", status: 0 }
+  if (!snap.groups) throw snap.groupsError ?? { message: t("apiGenericError"), status: 0 }
   return snap.groups
 }
 

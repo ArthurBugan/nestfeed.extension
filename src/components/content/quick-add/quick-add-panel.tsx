@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 import {
   forwardRef,
+  Fragment,
   useEffect,
   useId,
   useMemo,
@@ -28,6 +29,7 @@ import { filterGroups, searchKey, type FlatGroup } from "../lib/group-tree"
 import { iconColor } from "../lib/icons"
 import type { ChannelInfo } from "../lib/youtube"
 import { SearchField } from "../search-field"
+import { t, tp, tParts } from "@/lib/i18n"
 
 type Item =
   | { kind: "group"; group: FlatGroup }
@@ -146,15 +148,15 @@ export function QuickAddPanel({
         />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">
-            {channel.channelName || "This channel"}
+            {channel.channelName || t("quickAddThisChannel")}
           </p>
           <p className="truncate text-xs text-muted-foreground">
-            {channel.handle || channel.channelId || "Save to your groups"}
+            {channel.handle || channel.channelId || t("quickAddSaveToGroups")}
           </p>
         </div>
         <button
           type="button"
-          aria-label="Close"
+          aria-label={t("commonClose")}
           onClick={onClose}
           className="-mt-1 -mr-1 grid size-7 shrink-0 place-items-center self-start rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50">
           <X className="size-4" />
@@ -166,15 +168,12 @@ export function QuickAddPanel({
           className="mx-4 mb-4 flex items-center gap-2 rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground"
           role="status">
           <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
-          <p>Finding the channel…</p>
+          <p>{t("quickAddFinding")}</p>
         </div>
       ) : !canEdit ? (
         <div className="mx-4 mb-4 flex gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm">
           <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
-          <p>
-            Couldn't detect the channel on this page. Wait for the page to finish
-            loading and try again.
-          </p>
+          <p>{t("quickAddDetectError")}</p>
         </div>
       ) : (
         <>
@@ -185,8 +184,8 @@ export function QuickAddPanel({
               value={query}
               onValueChange={setQuery}
               onKeyDown={onInputKeyDown}
-              placeholder={groups.length ? "Search or create a group…" : "Name a new group…"}
-              aria-label="Search or create a group"
+              placeholder={groups.length ? t("quickAddSearchPlaceholder") : t("quickAddNamePlaceholder")}
+              aria-label={t("quickAddSearchLabel")}
               role="combobox"
               aria-expanded
               aria-controls={listId}
@@ -198,7 +197,7 @@ export function QuickAddPanel({
           <div className="border-t" />
 
           {isLoading ? (
-            <div className="space-y-1 p-2" role="status" aria-label="Loading groups">
+            <div className="space-y-1 p-2" role="status" aria-label={t("commonLoadingGroups")}>
               {[72, 56, 64].map((width) => (
                 <div key={width} className="flex h-10 items-center gap-3 px-2">
                   <span className="size-4 animate-pulse rounded bg-muted" />
@@ -212,12 +211,12 @@ export function QuickAddPanel({
             </div>
           ) : isError ? (
             <div className="flex flex-col items-center gap-2 px-6 py-8 text-center">
-              <p className="text-sm font-medium">Couldn't load your groups</p>
+              <p className="text-sm font-medium">{t("commonGroupsLoadError")}</p>
               <button
                 type="button"
                 onClick={onRetry}
                 className="rounded-md px-2 py-1 text-sm font-medium text-primary outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50">
-                Try again
+                {t("commonTryAgain")}
               </button>
             </div>
           ) : items.length === 0 ? (
@@ -225,9 +224,9 @@ export function QuickAddPanel({
               <div className="mb-3 grid size-10 place-items-center rounded-lg border bg-card text-muted-foreground shadow-xs">
                 <FolderPlus className="size-5" aria-hidden />
               </div>
-              <p className="text-sm font-semibold">No groups yet</p>
+              <p className="text-sm font-semibold">{t("commonNoGroupsYet")}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Type a name above to create your first group.
+                {t("quickAddFirstGroupHint")}
               </p>
             </div>
           ) : (
@@ -236,7 +235,7 @@ export function QuickAddPanel({
               id={listId}
               role="listbox"
               aria-multiselectable="true"
-              aria-label="Groups"
+              aria-label={t("commonGroups")}
               className="scrollbar-thin min-h-0 flex-1 overflow-y-auto overscroll-contain p-1.5">
               {items.map((item, index) =>
                 item.kind === "group" ? (
@@ -274,16 +273,14 @@ export function QuickAddPanel({
       {/* Footer */}
       <div className="flex items-center justify-between gap-3 border-t bg-muted/40 px-4 py-2.5">
         <p className="truncate text-xs text-muted-foreground" aria-live="polite">
-          {memberCount === 0
-            ? "Not in any group"
-            : `Saved in ${memberCount} ${memberCount === 1 ? "group" : "groups"}`}
+          {memberCount === 0 ? t("quickAddNotInAnyGroup") : tp("quickAddSavedIn", memberCount)}
         </p>
         <a
           href={DASHBOARD_GROUPS_URL}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex shrink-0 items-center gap-1 rounded-sm text-xs font-medium text-foreground/80 no-underline outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50">
-          Manage groups
+          {t("commonManageGroups")}
           <ExternalLink className="size-3" aria-hidden />
         </a>
       </div>
@@ -384,7 +381,9 @@ function CreateOption({
         <FolderPlus className="size-4" aria-hidden />
       </span>
       <span className="min-w-0 flex-1 truncate">
-        Create <span className="font-medium">“{name}”</span>
+        {tParts("quickAddCreate", [<span className="font-medium">{name}</span>]).map((part, i) => (
+          <Fragment key={i}>{part}</Fragment>
+        ))}
       </span>
     </div>
   )

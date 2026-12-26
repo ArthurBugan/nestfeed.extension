@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { t } from "@/lib/i18n";
 
 const Dialog = DialogPrimitive.Root;
 
@@ -56,7 +57,7 @@ const DialogContent = React.forwardRef<
 			{!hideClose && (
 				<DialogPrimitive.Close className="absolute right-3 top-3 grid size-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none">
 					<X className="size-4" />
-					<span className="sr-only">Close</span>
+					<span className="sr-only">{t("commonClose")}</span>
 				</DialogPrimitive.Close>
 			)}
 		</DialogPrimitive.Content>

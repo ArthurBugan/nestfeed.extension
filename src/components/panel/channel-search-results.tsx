@@ -6,6 +6,7 @@ import { ChannelRow } from "./channel-row"
 import { ErrorState } from "./error-state"
 import { SectionLabel } from "./section-label"
 import { ChannelListSkeleton } from "./skeletons"
+import { t } from "@/lib/i18n"
 
 /**
  * Server-side channel search. Only mounted for queries of 2+ characters so the
@@ -35,16 +36,16 @@ export function ChannelSearchResults({
   if (!isLoading && !isError && channels.length === 0) return null
 
   return (
-    <section aria-label="Channels" className="px-2 pb-2">
+    <section aria-label={t("commonChannels")} className="px-2 pb-2">
       <SectionLabel count={isLoading ? undefined : channels.length}>
-        Channels
+        {t("commonChannels")}
       </SectionLabel>
       {isLoading ? (
         <ChannelListSkeleton rows={3} />
       ) : isError ? (
         <ErrorState
           compact
-          title="Channel search failed"
+          title={t("panelChannelSearchFailed")}
           onRetry={() => refetch()}
           retrying={isFetching}
         />

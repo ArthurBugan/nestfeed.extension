@@ -7,6 +7,7 @@
 import { loadIconElement } from "../lib/icon-svg"
 import { getIconUrl, iconColor } from "../lib/icons"
 import { badgeDescription, badgeLabel, type BadgeGroup } from "./channel-index"
+import { t } from "@/lib/i18n"
 
 export const BADGE_TAG = "nestfeed-card-badge"
 export const ADD_TAG = "nestfeed-card-add"
@@ -250,7 +251,7 @@ export function renderBadge(control: CardControl, groups: BadgeGroup[], dark: bo
   text.textContent = label
   control.button.replaceChildren(iconBox, text)
   control.button.title = badgeDescription(groups)
-  control.button.setAttribute("aria-label", `Nestfeed: ${badgeDescription(groups)}`)
+  control.button.setAttribute("aria-label", t("cardsBadgeLabel", badgeDescription(groups)))
 }
 
 export function setControlOpen(control: CardControl | null | undefined, open: boolean) {

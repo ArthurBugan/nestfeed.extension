@@ -11,7 +11,7 @@ import {
   Sparkles,
   Tv
 } from "lucide-react"
-import { useEffect, useState, type ElementType, type ReactNode } from "react"
+import { Fragment, useEffect, useState, type ElementType, type ReactNode } from "react"
 
 import { useColorScheme } from "@/components/panel/hooks/use-color-scheme"
 import {
@@ -39,40 +39,18 @@ import { installSnapshotSync } from "@/core/snapshot/query-sync"
 import { useUser } from "@/hooks/useQuery/useUser"
 import { queryClient } from "@/hooks/utils/queryClient"
 import { extensionApi, getBrowserType } from "@/lib/browser-compat"
+import { t, tParts, type MessageKey } from "@/lib/i18n"
 
 installSnapshotSync(queryClient)
 
-/** chrome.i18n with an English fallback (the API is missing in some hosts). */
-function t(key: string, fallback: string) {
-  try {
-    return chrome?.i18n?.getMessage(key) || fallback
-  } catch {
-    return fallback
-  }
-}
-
-const FEATURES: { icon: ElementType<{ className?: string }>; title: string; text: string }[] = [
-  {
-    icon: Layers,
-    title: "Organize your subscriptions",
-    text: "Sort YouTube channels, Crunchyroll series and websites into nested groups."
-  },
-  {
-    icon: Tv,
-    title: "Right inside YouTube",
-    text: "Your groups appear in the YouTube sidebar and in the browser side panel."
-  },
-  {
-    icon: Sparkles,
-    title: "Stay up to date",
-    text: "Catch the latest videos from the creators you care about, without the noise."
-  },
-  {
-    icon: Heart,
-    title: "Open source and free",
-    text: "Nestfeed is built in the open and free to use."
-  }
+const FEATURES: { icon: ElementType<{ className?: string }>; title: MessageKey; text: MessageKey }[] = [
+  { icon: Layers, title: "optionsFeatureOrganizeTitle", text: "optionsFeatureOrganizeText" },
+  { icon: Tv, title: "optionsFeatureYoutubeTitle", text: "optionsFeatureYoutubeText" },
+  { icon: Sparkles, title: "optionsFeatureUpdatesTitle", text: "optionsFeatureUpdatesText" },
+  { icon: Heart, title: "optionsFeatureOpenSourceTitle", text: "optionsFeatureOpenSourceText" }
 ]
+
+const KBD_CLASS = "rounded border bg-muted px-1.5 py-0.5 font-sans text-xs font-medium"
 
 function AccountCard() {
   const { userData, loading } = useUser()
@@ -80,28 +58,27 @@ function AccountCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Account</CardTitle>
-        <CardDescription>
-          Groups and channels are managed on nestfeed.app.
-        </CardDescription>
+        <CardTitle>{t("optionsAccount")}</CardTitle>
+        <CardDescription>{t("optionsAccountDescription")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center justify-between gap-3">
         {loading ? (
           <Skeleton className="h-4 w-48" />
         ) : userData?.email ? (
           <p className="min-w-0 text-sm">
-            Signed in as{" "}
-            <span className="font-medium break-all">{userData.email}</span>
+            {tParts("optionsSignedInAs", [
+              <span className="font-medium break-all">{userData.email}</span>
+            ]).map((part, i) => (
+              <Fragment key={i}>{part}</Fragment>
+            ))}
           </p>
         ) : (
-          <p className="text-sm text-muted-foreground">You're not signed in.</p>
+          <p className="text-sm text-muted-foreground">{t("optionsNotSignedIn")}</p>
         )}
         <Button asChild size="sm" variant={userData?.email ? "outline" : "default"}>
           <a href={DASHBOARD_URL} target="_blank" rel="noopener noreferrer">
             <LayoutDashboard />
-            {userData?.email
-              ? "Manage subscriptions"
-              : t("sidebar_unauthorized", "Login to Nestfeed")}
+            {userData?.email ? t("optionsManageSubscriptions") : t("commonSignInToNestfeed")}
           </a>
         </Button>
       </CardContent>
@@ -130,26 +107,27 @@ function ShortcutsCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Keyboard shortcuts</CardTitle>
+        <CardTitle>{t("optionsShortcuts")}</CardTitle>
         <CardDescription>
-          On YouTube, press{" "}
-          <kbd className="rounded border bg-muted px-1.5 py-0.5 font-sans text-xs font-medium">
-            {shortcut === null ? "…" : shortcut ? formatShortcut(shortcut) : "unset"}
-          </kbd>{" "}
-          (or <kbd className="rounded border bg-muted px-1.5 py-0.5 font-sans text-xs font-medium">G</kbd>{" "}
-          twice) to open the command palette: jump to a group's feed or a
-          channel, or add the current channel to a group.
+          {tParts("optionsShortcutDescription", [
+            <kbd className={KBD_CLASS}>
+              {shortcut === null ? "…" : shortcut ? formatShortcut(shortcut) : t("optionsShortcutUnset")}
+            </kbd>,
+            <kbd className={KBD_CLASS}>G</kbd>
+          ]).map((part, i) => (
+            <Fragment key={i}>{part}</Fragment>
+          ))}
         </CardDescription>
       </CardHeader>
       <CardContent className="text-sm text-muted-foreground">
         {browser === "chrome" ? (
           <Button size="sm" variant="outline" onClick={openSettings}>
-            Change shortcut
+            {t("optionsChangeShortcut")}
           </Button>
         ) : browser === "firefox" ? (
-          <p>Change it in about:addons → ⚙ → Manage Extension Shortcuts.</p>
+          <p>{t("optionsChangeShortcutFirefox")}</p>
         ) : (
-          <p>Change it in your browser's extension shortcut settings.</p>
+          <p>{t("optionsChangeShortcutOther")}</p>
         )}
       </CardContent>
     </Card>
@@ -197,7 +175,7 @@ function Options() {
           <Button asChild size="sm" variant="ghost">
             <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
               <Heart />
-              {t("popup_support", "Support me")}
+              {t("optionsSupport")}
             </a>
           </Button>
         </div>
@@ -206,11 +184,7 @@ function Options() {
       <main className="mx-auto grid max-w-2xl gap-6 px-6 py-10">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight">Nestfeed</h1>
-          <p className="text-sm text-muted-foreground">
-            Nestfeed is a completely open-source extension that makes it easy to
-            manage your subscriptions. Consider supporting the project with a
-            donation.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("optionsIntro")}</p>
         </div>
 
         <AccountCard />
@@ -219,7 +193,7 @@ function Options() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Features</CardTitle>
+            <CardTitle>{t("optionsFeatures")}</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="grid gap-4 sm:grid-cols-2">
@@ -229,8 +203,8 @@ function Options() {
                     <Icon className="size-4" />
                   </span>
                   <div>
-                    <p className="text-sm font-medium">{title}</p>
-                    <p className="text-sm text-muted-foreground">{text}</p>
+                    <p className="text-sm font-medium">{t(title)}</p>
+                    <p className="text-sm text-muted-foreground">{t(text)}</p>
                   </div>
                 </li>
               ))}
@@ -240,14 +214,14 @@ function Options() {
 
         <Card className="overflow-hidden">
           <CardHeader className="pb-3">
-            <CardTitle>Help & support</CardTitle>
+            <CardTitle>{t("optionsHelp")}</CardTitle>
           </CardHeader>
           <div className="divide-y border-t">
             <LinkRow href={SUPPORT_URL} icon={Heart}>
-              Support Nestfeed on Ko-fi
+              {t("optionsSupportKofi")}
             </LinkRow>
             <LinkRow href={`mailto:${CONTACT_EMAIL}`} icon={Mail}>
-              Contact support
+              {t("optionsContactSupport")}
             </LinkRow>
           </div>
         </Card>

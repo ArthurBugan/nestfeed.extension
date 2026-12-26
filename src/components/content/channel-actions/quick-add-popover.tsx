@@ -6,6 +6,7 @@ import type { ChannelInfo } from "../lib/youtube"
 import { QuickAddPanel } from "../quick-add/quick-add-panel"
 import type { useQuickAdd } from "../quick-add/use-quick-add"
 import { stopKeyPropagation } from "../search-field"
+import { t } from "@/lib/i18n"
 
 export type QuickAddState = ReturnType<typeof useQuickAdd>
 
@@ -59,7 +60,7 @@ export function QuickAddPopover({
             align={align}
             sideOffset={8}
             collisionPadding={12}
-            aria-label="Add channel to groups"
+            aria-label={t("cardsAddToGroups")}
             onOpenAutoFocus={(event) => event.preventDefault()}
             onInteractOutside={(event) => {
               // Events from our shadow roots reach Radix retargeted to the

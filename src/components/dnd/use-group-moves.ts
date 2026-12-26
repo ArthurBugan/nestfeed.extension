@@ -21,6 +21,7 @@ import {
 } from "@/lib/group-moves"
 
 import { isSameChannel, parseChannelIdentity, type ChannelInfo } from "../content/lib/youtube"
+import { t } from "@/lib/i18n"
 
 /**
  * Optimistic group / channel moves shared by the YouTube guide and the side
@@ -66,9 +67,7 @@ const isGroupsList = (value: unknown): value is GroupsList =>
   !!value && typeof value === "object" && Array.isArray((value as GroupsList).data)
 
 const errorMessage = (error: unknown) =>
-  (error as { message?: string } | null)?.message || "Please try again."
-
-const quote = (name: string) => `“${name}”`
+  (error as { message?: string } | null)?.message || t("commonPleaseTryAgain")
 
 type Snapshot = Array<[QueryKey, unknown]>
 
@@ -124,11 +123,12 @@ function contains(channels: Channel[] | undefined, value: string | undefined) {
 }
 
 function moveTitle(plan: GroupMovePlan, groups: readonly Group[]) {
-  const name = (id: string | null) => groups.find((g) => String(g.id) === id)?.name ?? "group"
-  if (!parentChanged(plan)) return `Moved ${quote(name(plan.groupId))}`
+  const name = (id: string | null) =>
+    groups.find((g) => String(g.id) === id)?.name ?? t("commonGroupFallback")
+  if (!parentChanged(plan)) return t("dndMovedGroup", name(plan.groupId))
   return plan.toParentId
-    ? `Moved ${quote(name(plan.groupId))} into ${quote(name(plan.toParentId))}`
-    : `Moved ${quote(name(plan.groupId))} to the top level`
+    ? t("dndMovedGroupInto", [name(plan.groupId), name(plan.toParentId)])
+    : t("dndMovedGroupTop", name(plan.groupId))
 }
 
 export function useGroupMoves({ notify, onChanged }: Options) {
@@ -163,7 +163,7 @@ export function useGroupMoves({ notify, onChanged }: Options) {
         const after = applyGroupMove(groups, plan)
         notify({
           variant: "success",
-          title: undoable ? moveTitle(plan, groups) : "Move undone",
+          title: undoable ? moveTitle(plan, groups) : t("dndMoveUndone"),
           undo: undoable
             ? () => void runGroupPlan(invertGroupMove(groups, plan), after, false)
             : undefined
@@ -171,7 +171,7 @@ export function useGroupMoves({ notify, onChanged }: Options) {
         return true
       } catch (error) {
         restore(queryClient, saved)
-        notify({ variant: "error", title: "Couldn't move the group", description: errorMessage(error) })
+        notify({ variant: "error", title: t("dndMoveGroupError"), description: errorMessage(error) })
         return false
       } finally {
         settle()
@@ -186,7 +186,7 @@ export function useGroupMoves({ notify, onChanged }: Options) {
       const result = planGroupMove(groups, move)
       if (result.ok === false) {
         if (result.reason !== "noop")
-          latest.current.notify({ variant: "error", title: "Can't move there", description: rejectionMessage(result.reason) })
+          latest.current.notify({ variant: "error", title: t("dndCantMoveThere"), description: rejectionMessage(result.reason) })
         return false
       }
       return runGroupPlan(result.plan, groups, true)
@@ -206,10 +206,10 @@ export function useGroupMoves({ notify, onChanged }: Options) {
       patchChannels(queryClient, group.id, (list) => list.filter((c) => c.id !== record.id), -1)
       try {
         await deleteChannel({ channelId: record.id })
-        notify({ variant: "success", title: "Undone", description: `${record.name} removed from ${group.name}` })
+        notify({ variant: "success", title: t("dndUndone"), description: t("dndRemovedFrom", [record.name, group.name]) })
       } catch (error) {
         restore(queryClient, saved)
-        notify({ variant: "error", title: `Couldn't remove from ${group.name}`, description: errorMessage(error) })
+        notify({ variant: "error", title: t("quickAddRemoveError", group.name), description: errorMessage(error) })
       } finally {
         settle()
       }
@@ -223,7 +223,7 @@ export function useGroupMoves({ notify, onChanged }: Options) {
       const { notify } = latest.current
       const identity = record.channelId || record.url
       if (contains(cachedChannels(queryClient, group.id), identity)) {
-        notify({ variant: "info", title: `${record.name} is already in ${group.name}` })
+        notify({ variant: "info", title: t("dndAlreadyIn", [record.name, group.name]) })
         return false
       }
       await queryClient.cancelQueries({ queryKey: ["groups"] })
@@ -261,7 +261,7 @@ export function useGroupMoves({ notify, onChanged }: Options) {
         return true
       } catch (error) {
         restore(queryClient, saved)
-        notify({ variant: "error", title: `Couldn't add to ${group.name}`, description: errorMessage(error) })
+        notify({ variant: "error", title: t("quickAddAddError", group.name), description: errorMessage(error) })
         return false
       } finally {
         settle()
@@ -287,13 +287,13 @@ export function useGroupMoves({ notify, onChanged }: Options) {
         await updateChannel(record.id, { id: record.id, groupId: to.id })
         notify({
           variant: "success",
-          title: undoable ? `Moved ${record.name} to ${to.name}` : "Move undone",
+          title: undoable ? t("dndMovedChannel", [record.name, to.name]) : t("dndMoveUndone"),
           undo: undoable ? () => void relocate(record, to, from, false) : undefined
         })
         return true
       } catch (error) {
         restore(queryClient, saved)
-        notify({ variant: "error", title: `Couldn't move ${record.name}`, description: errorMessage(error) })
+        notify({ variant: "error", title: t("dndMoveChannelError", record.name), description: errorMessage(error) })
         return false
       } finally {
         settle()
@@ -317,12 +317,12 @@ export function useGroupMoves({ notify, onChanged }: Options) {
     }): Promise<boolean> => {
       if (from.id === to.id || channel.id.startsWith(OPTIMISTIC_PREFIX)) return false
       if (contains(cachedChannels(queryClient, to.id), channel.channelId || channel.url)) {
-        latest.current.notify({ variant: "info", title: `${channel.name} is already in ${to.name}` })
+        latest.current.notify({ variant: "info", title: t("dndAlreadyIn", [channel.name, to.name]) })
         return false
       }
       if (copy) {
         const { id: _id, ...rest } = channel
-        return createIn(rest, to, `Copied ${channel.name} to ${to.name}`)
+        return createIn(rest, to, t("dndCopiedChannel", [channel.name, to.name]))
       }
       return relocate(channel, from, to, true)
     },
@@ -340,7 +340,7 @@ export function useGroupMoves({ notify, onChanged }: Options) {
           thumbnail: info.thumbnail || undefined
         },
         group,
-        `Added ${info.channelName || info.channelId} to ${group.name}`
+        t("dndAddedChannel", [info.channelName || info.channelId, group.name])
       ),
     [createIn]
   )

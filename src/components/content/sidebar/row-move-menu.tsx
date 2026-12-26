@@ -11,6 +11,7 @@ import { buildGroupTree, flattenGroupTree, type FlatGroup } from "../lib/group-t
 import { stopKeyPropagation } from "../search-field"
 import { useGuideDnd } from "./guide-dnd"
 import { yt } from "./yt-styles"
+import { t } from "@/lib/i18n"
 
 /**
  * Keyboard and pointer alternative to drag & drop in the guide: a small
@@ -107,7 +108,7 @@ function GroupTargets({
               {topLevel && (
                 <Menu.Item className={itemClass} disabled={topLevel.disabled} onSelect={() => onSelect(null)}>
                   <FolderUp aria-hidden />
-                  Top level
+                  {t("commonTopLevel")}
                 </Menu.Item>
               )}
               {groups.map((group) => (
@@ -139,19 +140,19 @@ export function GroupMoveMenu({ group, className }: { group: GroupRef; className
     planGroupMove(dnd.groups, { groupId: group.id, targetId, position: "inside" }).ok
 
   return (
-    <MenuShell label={`Move ${group.name}…`} className={className}>
+    <MenuShell label={t("moveMenuGroup", group.name)} className={className}>
         <Menu.Label className="truncate px-2 py-1 text-xs text-muted-foreground">{group.name}</Menu.Label>
         <Menu.Item className={itemClass} disabled={!up} onSelect={() => up && dnd.moveGroup(up)}>
           <ArrowUp aria-hidden />
-          Move up
+          {t("commonMoveUp")}
         </Menu.Item>
         <Menu.Item className={itemClass} disabled={!down} onSelect={() => down && dnd.moveGroup(down)}>
           <ArrowDown aria-hidden />
-          Move down
+          {t("commonMoveDown")}
         </Menu.Item>
         <GroupTargets
           groups={flat}
-          heading="Move into…"
+          heading={t("commonMoveInto")}
           icon={<FolderInput aria-hidden />}
           topLevel={{ disabled: !allowed(null) }}
           disabled={(target) => !allowed(target.id)}
@@ -180,18 +181,18 @@ export function ChannelMoveMenu({
     target && dnd.moveChannel({ channel, from, to: { id: target.id, name: target.name }, copy })
 
   return (
-    <MenuShell label={`Move ${channel.name}…`} className={className}>
+    <MenuShell label={t("moveMenuChannel", channel.name)} className={className}>
         <Menu.Label className="truncate px-2 py-1 text-xs text-muted-foreground">{channel.name}</Menu.Label>
         <GroupTargets
           groups={flat}
-          heading="Move to…"
+          heading={t("commonMoveTo")}
           icon={<FolderInput aria-hidden />}
           disabled={(target) => target.id === from.id}
           onSelect={select(false)}
         />
         <GroupTargets
           groups={flat}
-          heading="Copy to…"
+          heading={t("commonCopyTo")}
           icon={<Copy aria-hidden />}
           disabled={(target) => target.id === from.id}
           onSelect={select(true)}

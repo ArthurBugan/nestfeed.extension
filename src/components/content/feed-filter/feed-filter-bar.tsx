@@ -26,6 +26,7 @@ import {
   type FeedPage
 } from "./match"
 import { useFeedFilter } from "./use-feed-filter"
+import { t, tp } from "@/lib/i18n"
 
 /** Page a mounted bar belongs to, from the YouTube container it sits in. */
 function pageOfScope(scope: Element | null): FeedPage | null {
@@ -97,7 +98,7 @@ export function FeedFilterBar({ anchor }: { anchor?: PlasmoCSUIAnchor }) {
       <div
         style={{ ...pageBackground(dark), fontFamily: YOUTUBE_FONT }}
         className={cn("flex w-full items-center gap-3 pt-3 pb-1", ytf.text)}>
-        <Tooltip label="Filter by Nestfeed group">
+        <Tooltip label={t("filterTooltip")}>
           <span
             aria-hidden
             className={cn("grid size-8 shrink-0 place-items-center rounded-lg [&_svg]:size-[18px]", ytf.textSecondary)}>
@@ -105,9 +106,9 @@ export function FeedFilterBar({ anchor }: { anchor?: PlasmoCSUIAnchor }) {
           </span>
         </Tooltip>
 
-        <ChipScroller label="Filter feed by Nestfeed group">
+        <ChipScroller label={t("filterToolbarLabel")}>
           <Chip active={!selectedNode} onClick={() => select(null)}>
-            All
+            {t("filterAll")}
           </Chip>
           {groups.map((group) => {
             const isActive = selectedNode?.id === group.id
@@ -128,7 +129,7 @@ export function FeedFilterBar({ anchor }: { anchor?: PlasmoCSUIAnchor }) {
                 aria-live="polite"
                 className={cn("flex items-center gap-1.5 px-2 text-sm whitespace-nowrap", ytf.textSecondary)}>
                 <EyeOff className="size-4" aria-hidden />
-                {hidden} hidden
+                {tp("filterHidden", hidden)}
               </span>
             )}
             <button
@@ -138,7 +139,7 @@ export function FeedFilterBar({ anchor }: { anchor?: PlasmoCSUIAnchor }) {
                 "h-8 cursor-pointer rounded-full px-3 text-sm font-medium whitespace-nowrap text-(--nf-yt-cta) hover:bg-(--nf-yt-hover)",
                 ytf.focus
               )}>
-              Open group feed
+              {t("filterOpenGroupFeed")}
             </button>
           </div>
         )}

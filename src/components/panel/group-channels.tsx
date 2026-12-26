@@ -7,6 +7,7 @@ import { ChannelRow } from "./channel-row"
 import { ErrorState } from "./error-state"
 import { usePanelActions } from "./panel-actions"
 import { ChannelListSkeleton } from "./skeletons"
+import { t } from "@/lib/i18n"
 
 /** Lazily loads and lists the channels of an expanded group. */
 export function GroupChannels({
@@ -30,7 +31,7 @@ export function GroupChannels({
     return (
       <ErrorState
         compact
-        title="Couldn't load channels"
+        title={t("commonChannelsLoadError")}
         onRetry={() => refetch()}
         retrying={isFetching}
         className="my-1"
@@ -44,21 +45,21 @@ export function GroupChannels({
     if (hideEmpty) return null
     return (
       <div className="flex items-center justify-between gap-2 py-1 pl-2 pr-1 text-xs text-muted-foreground">
-        <span>No channels yet</span>
+        <span>{t("commonNoChannelsYet")}</span>
         <Button
           variant="ghost"
           size="xs"
           className="text-muted-foreground"
           onClick={() => addPage(groupId)}>
           <Plus />
-          Add page
+          {t("panelAddPage")}
         </Button>
       </div>
     )
   }
 
   return (
-    <ul className="space-y-px" aria-label="Channels">
+    <ul className="space-y-px" aria-label={t("commonChannels")}>
       {channels.map((channel) => (
         <ChannelRow key={channel.id} channel={{ ...channel, groupId }} />
       ))}

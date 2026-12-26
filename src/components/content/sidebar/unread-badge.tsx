@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils"
+import { tp } from "@/lib/i18n"
 
-export const unreadLabel = (count: number) =>
-  `${count} new ${count === 1 ? "video" : "videos"} since your last visit`
+export const unreadLabel = (count: number) => tp("sidebarUnread", count)
 
 /**
  * "New content" marker for a group row, after YouTube's blue dot on

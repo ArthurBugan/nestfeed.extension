@@ -6,6 +6,7 @@ import {
 } from "react"
 
 import { cn } from "@/lib/utils"
+import { t } from "@/lib/i18n"
 
 /** Search input with a leading icon and a clear button. */
 export const SearchField = forwardRef<
@@ -33,7 +34,7 @@ export const SearchField = forwardRef<
     {value && (
       <button
         type="button"
-        aria-label="Clear search"
+        aria-label={t("commonClearSearch")}
         tabIndex={-1}
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => onValueChange("")}

@@ -16,6 +16,7 @@ import { notifyGroupsChanged } from "../lib/events"
 import { buildGroupTree, flattenGroupTree, type FlatGroup } from "../lib/group-tree"
 import { isSameChannel, type ChannelInfo } from "../lib/youtube"
 import { useToast } from "../toast"
+import { t } from "@/lib/i18n"
 
 /** Same params as before: one request returns every group with its channels. */
 export const GROUPS_PARAMS = { limit: GROUPS_LIMIT, includeChannels: true }
@@ -24,7 +25,7 @@ const GROUPS_KEY = ["groups", GROUPS_PARAMS]
 const OPTIMISTIC_PREFIX = "optimistic:"
 
 const errorMessage = (error: unknown) =>
-  (error as { message?: string } | null)?.message || "Please try again."
+  (error as { message?: string } | null)?.message || t("commonPleaseTryAgain")
 
 type GroupRef = Pick<FlatGroup, "id" | "name">
 
@@ -151,10 +152,10 @@ export function useQuickAdd(channel: ChannelInfo) {
           insertRecord(group.id, created?.id ? { ...optimistic, ...created } : optimistic)
           toast({
             variant: "success",
-            title: `Added to ${group.name}`,
+            title: t("quickAddAddedTo", group.name),
             action: created?.id
               ? {
-                  label: "Undo",
+                  label: t("commonUndo"),
                   onClick: () =>
                     removeRef.current?.(group, { ...optimistic, ...created })
                 }
@@ -164,7 +165,7 @@ export function useQuickAdd(channel: ChannelInfo) {
           removeRecord(group.id, optimistic.id)
           toast({
             variant: "error",
-            title: `Couldn't add to ${group.name}`,
+            title: t("quickAddAddError", group.name),
             description: errorMessage(error)
           })
         } finally {
@@ -184,14 +185,14 @@ export function useQuickAdd(channel: ChannelInfo) {
           await deleteChannel({ channelId: record.id })
           toast({
             variant: "success",
-            title: `Removed from ${group.name}`,
-            action: { label: "Undo", onClick: () => addRef.current?.(group) }
+            title: t("quickAddRemovedFrom", group.name),
+            action: { label: t("commonUndo"), onClick: () => addRef.current?.(group) }
           })
         } catch (error) {
           insertRecord(group.id, record)
           toast({
             variant: "error",
-            title: `Couldn't remove from ${group.name}`,
+            title: t("quickAddRemoveError", group.name),
             description: errorMessage(error)
           })
         } finally {
@@ -226,13 +227,13 @@ export function useQuickAdd(channel: ChannelInfo) {
         if (group?.id) {
           await add({ id: String(group.id), name: group.name || name })
         } else {
-          toast({ variant: "success", title: `Created ${name}` })
+          toast({ variant: "success", title: t("quickAddCreated", name) })
         }
         return true
       } catch (error) {
         toast({
           variant: "error",
-          title: "Couldn't create group",
+          title: t("quickAddCreateError"),
           description: errorMessage(error)
         })
         return false

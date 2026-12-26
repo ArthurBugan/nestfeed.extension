@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { t } from "@/lib/i18n";
 
 type ApiResponse<T> = {
 	data: T;
@@ -49,10 +50,10 @@ class ApiClient {
 					// Only a request that carried a token means a session expired;
 					// anonymous 401s (e.g. the signed-out /me check) are expected.
 					if (response.status === 401 && headers.Authorization) {
-						toast.error("Session expired. Please log in again.");
+						toast.error(t("apiSessionExpired"));
 					}
 					const errorData = await response.json().catch(() => ({
-						message: "An error occurred",
+						message: t("apiGenericError"),
 					}));
 
 					const apiError: ApiError = {
@@ -70,7 +71,7 @@ class ApiClient {
 				if (error instanceof TypeError) {
 					// Network error
 					throw {
-						message: "Network error. Please check your connection.",
+						message: t("apiNetworkError"),
 						status: 0,
 					} as ApiError;
 				}

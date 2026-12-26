@@ -13,6 +13,7 @@ import { neighbourMove, planGroupMove } from "@/lib/group-moves"
 import { useTreeDnd } from "../dnd/tree-dnd"
 import type { ChannelRecord } from "../dnd/use-group-moves"
 import { buildGroupTree, normalizeGroups, type GroupNode } from "./lib/group-tree"
+import { t } from "@/lib/i18n"
 
 /**
  * Menu alternatives to drag & drop in the side panel's row menus: Move
@@ -69,7 +70,7 @@ function TargetSub({
           {topLevel && (
             <DropdownMenuItem disabled={topLevel.disabled} onSelect={() => onSelect(null)}>
               <FolderUp />
-              Top level
+              {t("commonTopLevel")}
             </DropdownMenuItem>
           )}
           {targets.map((target) => (
@@ -99,14 +100,14 @@ export function GroupMoveItems({ groupId }: { groupId: string }) {
     <>
       <DropdownMenuItem disabled={!up} onSelect={() => up && dnd.moveGroup(up)}>
         <ArrowUp />
-        Move up
+        {t("commonMoveUp")}
       </DropdownMenuItem>
       <DropdownMenuItem disabled={!down} onSelect={() => down && dnd.moveGroup(down)}>
         <ArrowDown />
-        Move down
+        {t("commonMoveDown")}
       </DropdownMenuItem>
       <TargetSub
-        label="Move into…"
+        label={t("commonMoveInto")}
         icon={<FolderInput />}
         targets={targets}
         topLevel={{ disabled: !allowed(null) }}
@@ -123,20 +124,20 @@ export function ChannelMoveItems({ channel, groupId }: { channel: ChannelRecord;
   const dnd = useTreeDnd()
   const targets = useTargets()
   if (!dnd) return null
-  const from = { id: groupId, name: targets.find((t) => t.id === groupId)?.name ?? "group" }
+  const from = { id: groupId, name: targets.find((target) => target.id === groupId)?.name ?? t("commonGroupFallback") }
   const select = (copy: boolean) => (target: FlatTarget | null) =>
     target && dnd.moveChannel({ channel, from, to: { id: target.id, name: target.name }, copy })
   return (
     <>
       <TargetSub
-        label="Move to…"
+        label={t("commonMoveTo")}
         icon={<FolderInput />}
         targets={targets}
         disabled={(target) => target.id === groupId}
         onSelect={select(false)}
       />
       <TargetSub
-        label="Copy to…"
+        label={t("commonCopyTo")}
         icon={<Copy />}
         targets={targets}
         disabled={(target) => target.id === groupId}

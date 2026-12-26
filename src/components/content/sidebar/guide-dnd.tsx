@@ -15,6 +15,7 @@ import {
 } from "../lib/youtube-drop"
 import { useToast } from "../toast"
 import { isLinkDrag } from "./link-drag"
+import { t } from "@/lib/i18n"
 
 /**
  * Drag & drop in the YouTube guide section: the shared tree DnD (reorder,
@@ -61,7 +62,7 @@ export function GuideDndProvider({
         variant: notice.variant,
         title: notice.title,
         description: notice.description,
-        action: notice.undo ? { label: "Undo", onClick: notice.undo } : undefined
+        action: notice.undo ? { label: t("commonUndo"), onClick: notice.undo } : undefined
       }),
     [toast]
   )

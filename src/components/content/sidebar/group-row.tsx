@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils"
 import { useContentContext } from "../content-root"
 import { GroupIcon } from "../group-icon"
 import type { GroupNode } from "../lib/group-tree"
-import { t } from "../lib/i18n"
 import { iconColor } from "../lib/icons"
 import { ChannelRow } from "./channel-row"
 import { useGuideDnd } from "./guide-dnd"
@@ -21,6 +20,7 @@ import { useExpandedGroups } from "./use-expanded-groups"
 import { useGroupChannels } from "./use-sidebar-data"
 import { useGroupUnread } from "./use-unread"
 import { compactCount, rowIndent, yt } from "./yt-styles"
+import { t, tp } from "@/lib/i18n"
 
 /**
  * Channels of a group. Normally they arrive with the groups list
@@ -71,7 +71,7 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
     if (!requestGroupFeed(node.id) && expandable) setOpen(!open)
   }
 
-  const countLabel = t("sidebar_channel_count", "$1 channels", [String(node.channelCount)])
+  const countLabel = tp("channelsCount", node.channelCount)
 
   // Drag & drop (reorder / nest / drop channels and links) when inside the guide section.
   const dnd = useGuideDnd()
@@ -180,7 +180,7 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
 
         {expandable && (
           <Collapsible.Trigger
-            aria-label={`${open ? "Collapse" : "Expand"} ${node.name}`}
+            aria-label={t(open ? "sidebarCollapseGroup" : "sidebarExpandGroup", node.name)}
             className={cn(
               yt.iconButton,
               // No translate utilities: Tailwind's @property defaults don't apply in shadow roots.
@@ -207,9 +207,9 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
         ))}
 
         {isPending ? (
-          <SkeletonRows count={2} avatar depth={depth + 1} label="Loading channels" />
+          <SkeletonRows count={2} avatar depth={depth + 1} label={t("commonLoadingChannels")} />
         ) : isError ? (
-          <ErrorRow title="Couldn't load channels" depth={depth + 1} onRetry={retry} />
+          <ErrorRow title={t("commonChannelsLoadError")} depth={depth + 1} onRetry={retry} />
         ) : channels.length > 0 ? (
           channels.map((channel) => (
             <ChannelRow

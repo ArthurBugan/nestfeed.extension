@@ -9,16 +9,17 @@ import { getChannelHref } from "../lib/channel-url"
 import type { GroupNode } from "../lib/group-tree"
 import { parseChannelIdentity } from "../lib/youtube"
 import { matchFields, type Field } from "./fuzzy"
+import { t, type MessageKey } from "@/lib/i18n"
 
 export const PATH_SEPARATOR = " › "
 
 export type SectionId = "recent" | "actions" | "groups" | "channels"
 
-export const SECTION_LABELS: Record<SectionId, string> = {
-  recent: "Recent",
-  actions: "Actions",
-  groups: "Groups",
-  channels: "Channels"
+export const SECTION_LABELS: Record<SectionId, MessageKey> = {
+  recent: "paletteSectionRecent",
+  actions: "paletteSectionActions",
+  groups: "commonGroups",
+  channels: "commonChannels"
 }
 
 export interface GroupItem {
@@ -224,7 +225,7 @@ export interface BuildSectionsInput {
 export function buildSections({ query, groups, channels, actions, recents, limits = {} }: BuildSectionsInput): Section[] {
   const sections: Section[] = []
   const push = (id: SectionId, items: RankedItem[]) => {
-    if (items.length) sections.push({ id, label: SECTION_LABELS[id], items })
+    if (items.length) sections.push({ id, label: t(SECTION_LABELS[id]), items })
   }
 
   if (!query.trim()) {

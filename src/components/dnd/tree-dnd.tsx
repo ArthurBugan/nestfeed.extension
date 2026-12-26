@@ -21,6 +21,7 @@ import {
 
 import type { ChannelInfo } from "../content/lib/youtube"
 import { useGroupMoves, type ChannelRecord, type GroupRef, type MoveNotice } from "./use-group-moves"
+import { t } from "@/lib/i18n"
 
 /**
  * Drag & drop for a group tree (the YouTube guide section and the side panel):
@@ -180,7 +181,7 @@ export function TreeDndProvider({
         event.dataTransfer.setData("text/plain", target.name)
         setItem({ kind: "group", id: target.id, name: target.name })
         announce(
-          `Picked up ${target.name}. Drop on the edge of a group to reorder, or on a group to put it inside. Press Escape to cancel.`
+          t("dndPickedUpGroup", target.name)
         )
       },
       onDragEnd: endDrag,
@@ -253,15 +254,15 @@ export function TreeDndProvider({
           const copied = new Map(links.types.map((type) => [type, data.getData(type)]))
           const snapshot = { getData: (type: string) => copied.get(type) ?? "" }
           setBusyGroupId(target.id)
-          announce(`Adding channel to ${target.name}…`)
+          announce(t("dndAddingChannel", target.name))
           void links
             .resolve(snapshot)
             .then((info) => {
               if (!info) {
                 latest.current.notify({
                   variant: "error",
-                  title: "Couldn't find a YouTube channel in that link",
-                  description: "Drop a video, a Short or a channel link."
+                  title: t("dndNoChannelInLink"),
+                  description: t("dndNoChannelInLinkDescription")
                 })
                 return
               }
@@ -282,7 +283,7 @@ export function TreeDndProvider({
         event.dataTransfer.setData(TREE_DRAG_MIME, `channel:${record.id}`)
         setItem({ kind: "channel", record, from })
         announce(
-          `Picked up ${record.name}. Drop on another group to move it, hold Alt or Option to copy. Press Escape to cancel.`
+          t("dndPickedUpChannel", record.name)
         )
       },
       onDragEnd: endDrag

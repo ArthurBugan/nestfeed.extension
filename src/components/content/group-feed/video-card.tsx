@@ -9,6 +9,7 @@ import { ytf } from "./feed-styles"
 import { navigateOnYouTube, navigateToChannel } from "./navigate"
 import type { FeedVideo } from "./rss"
 import { WATCHED_THRESHOLD } from "./watched"
+import { t } from "@/lib/i18n"
 
 /** A video in the group feed, laid out like a YouTube rich-grid item. */
 export const VideoCard = memo(function VideoCard({
@@ -61,7 +62,7 @@ export const VideoCard = memo(function VideoCard({
         />
         {watched && (
           <span className="absolute top-2 left-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-medium text-white">
-            Watched
+            {t("feedWatched")}
           </span>
         )}
         {progress > 0 && (
@@ -75,7 +76,7 @@ export const VideoCard = memo(function VideoCard({
         )}
         {video.isShort && (
           <span className="absolute right-2 bottom-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-medium tracking-wide text-white uppercase">
-            Shorts
+            {t("feedKindShorts")}
           </span>
         )}
       </a>
@@ -114,7 +115,7 @@ export const VideoCard = memo(function VideoCard({
           {isNew && (
             // YouTube's "New" metadata badge, tinted so it is easy to scan for.
             <span className="mt-1 inline-block rounded bg-(--nf-yt-hover) px-1 py-px text-xs leading-4 font-medium text-(--nf-yt-cta)">
-              New
+              {t("feedNew")}
             </span>
           )}
         </div>

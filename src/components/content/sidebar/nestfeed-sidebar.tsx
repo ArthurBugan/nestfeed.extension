@@ -23,7 +23,6 @@ import { cn } from "@/lib/utils"
 
 import { YOUTUBE_FONT, openDashboard } from "../lib/constants"
 import { flattenGroupTree } from "../lib/group-tree"
-import { t } from "../lib/i18n"
 import { Tooltip, TooltipProvider } from "../tooltip"
 import { GroupRow } from "./group-row"
 import { GuideDndProvider } from "./guide-dnd"
@@ -33,6 +32,7 @@ import { isLinkDrag, useLinkDragActive } from "./link-drag"
 import { ExpandedGroupsContext, useExpandedGroupsState } from "./use-expanded-groups"
 import { ChannelsContext, useSidebarData } from "./use-sidebar-data"
 import { yt } from "./yt-styles"
+import { t, tp } from "@/lib/i18n"
 
 const OPEN_STORAGE_KEY = "nestfeed:sidebar-open"
 /** Root groups shown before "Show more", like YouTube's Subscriptions list. */
@@ -174,7 +174,7 @@ export function NestfeedSidebar() {
               <span
                 id={headingId}
                 className={cn("truncate text-base leading-[22px] font-bold", linkDrag && "shrink-0")}>
-                {t("sidebar_groups", "My groups")}
+                {t("sidebarHeading")}
               </span>
               {linkDrag && (
                 // In the heading, not above the rows: the rows must not move under the pointer.
@@ -182,7 +182,7 @@ export function NestfeedSidebar() {
                   data-drop-hint=""
                   className="flex min-w-0 items-center gap-1 text-xs font-medium text-(--nf-yt-cta)">
                   <MousePointerClick aria-hidden className="size-4 shrink-0" />
-                  <span className="truncate">{t("sidebar_drop_hint", "Drop on a group")}</span>
+                  <span className="truncate">{t("sidebarDropHint")}</span>
                 </span>
               )}
               <ChevronRight
@@ -195,18 +195,19 @@ export function NestfeedSidebar() {
             </Collapsible.Trigger>
 
             {data.signedIn && !linkDrag && (
-              <div className="flex items-center opacity-0 transition-opacity group-focus-within/head:opacity-100 group-hover/head:opacity-100">
+              // Collapsed until hover/focus so the (localized) heading gets the full width.
+              <div className="flex max-w-0 items-center overflow-hidden opacity-0 transition-opacity group-focus-within/head:max-w-40 group-focus-within/head:opacity-100 group-hover/head:max-w-40 group-hover/head:opacity-100">
                 {data.total > 0 && (
                   <HeaderButton
-                    label={allExpanded ? "Collapse all groups" : "Expand all groups"}
+                    label={allExpanded ? t("panelCollapseAllGroups") : t("sidebarExpandAll")}
                     onClick={toggleAll}>
                     {allExpanded ? <ChevronsDownUp /> : <ChevronsUpDown />}
                   </HeaderButton>
                 )}
-                <HeaderButton label="Manage groups" onClick={openDashboard}>
+                <HeaderButton label={t("commonManageGroups")} onClick={openDashboard}>
                   <Settings2 />
                 </HeaderButton>
-                <HeaderButton label="Create group" onClick={openDashboard}>
+                <HeaderButton label={t("commonCreateGroup")} onClick={openDashboard}>
                   <Plus />
                 </HeaderButton>
               </div>
@@ -215,11 +216,11 @@ export function NestfeedSidebar() {
 
           <Collapsible.Content className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
             {data.isLoading ? (
-              <SkeletonRows count={4} label={t("sidebar_loading", "Loading groups")} />
+              <SkeletonRows count={4} label={t("commonLoadingGroups")} />
             ) : !data.signedIn ? (
               <SignedOutRow onSignIn={openDashboard} />
             ) : data.isError ? (
-              <ErrorRow title="Couldn't load your groups" onRetry={data.refetch} />
+              <ErrorRow title={t("commonGroupsLoadError")} onRetry={data.refetch} />
             ) : data.tree.length === 0 ? (
               <EmptyGroupsRow onCreate={openDashboard} />
             ) : (
@@ -246,7 +247,7 @@ export function NestfeedSidebar() {
                       {showAll ? <ChevronUp className="size-6" strokeWidth={1.5} /> : <ChevronDown className="size-6" strokeWidth={1.5} />}
                     </span>
                     <span className="truncate">
-                      {showAll ? "Show fewer" : `Show ${hidden} more`}
+                      {showAll ? t("sidebarShowFewer") : tp("sidebarShowMore", hidden)}
                     </span>
                   </button>
                 )}

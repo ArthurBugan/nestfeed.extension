@@ -2,15 +2,15 @@ import { FolderPlus, LogIn, RotateCw, type LucideIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-import { t } from "../lib/i18n"
 import { rowIndent, yt } from "./yt-styles"
+import { t } from "@/lib/i18n"
 
 /** Placeholder rows shaped like guide entries (icon + label). */
 export function SkeletonRows({
   count = 3,
   avatar = false,
   depth = 0,
-  label = "Loading"
+  label = t("commonLoading")
 }: {
   count?: number
   avatar?: boolean
@@ -80,8 +80,8 @@ export function ActionRow({
 export const SignedOutRow = ({ onSignIn }: { onSignIn: () => void }) => (
   <ActionRow
     icon={LogIn}
-    title={t("sidebar_unauthorized", "Sign in to Nestfeed")}
-    description="See your channel groups here"
+    title={t("commonSignInToNestfeed")}
+    description={t("sidebarSignedOutDescription")}
     onClick={onSignIn}
   />
 )
@@ -89,8 +89,8 @@ export const SignedOutRow = ({ onSignIn }: { onSignIn: () => void }) => (
 export const EmptyGroupsRow = ({ onCreate }: { onCreate: () => void }) => (
   <ActionRow
     icon={FolderPlus}
-    title="Create your first group"
-    description="Organize channels into groups"
+    title={t("sidebarCreateFirstGroup")}
+    description={t("sidebarCreateFirstGroupDescription")}
     onClick={onCreate}
   />
 )
@@ -108,7 +108,7 @@ export const ErrorRow = ({
     icon={RotateCw}
     title={title}
     depth={depth}
-    description="Click to try again"
+    description={t("sidebarClickToRetry")}
     onClick={onRetry}
   />
 )

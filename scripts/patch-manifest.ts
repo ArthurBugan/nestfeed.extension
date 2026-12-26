@@ -18,8 +18,11 @@ const BUILD_DIRS: Record<Target, string> = {
   safari: "build/safari-mv3-prod"
 }
 
-const NAME = "Nestfeed Youtube Organize"
-const SAFARI_NAME = "Nestfeed YT Organize"
+/** Localized from _locales/<lang>/messages.json (assets/locales in the repo). */
+const NAME = "__MSG_extensionName__"
+const SAFARI_NAME = "__MSG_extensionShortName__"
+const DESCRIPTION = "__MSG_extensionDescription__"
+export const DEFAULT_LOCALE = "en"
 
 type Manifest = Record<string, any>
 
@@ -70,6 +73,8 @@ function dedupeWebAccessibleResources(resources: unknown) {
 export function patchManifest(target: Target, manifest: Manifest, version: string): Manifest {
   const m: Manifest = structuredClone(manifest)
   m.version = version
+  m.description = DESCRIPTION
+  m.default_locale = DEFAULT_LOCALE
   if (m.permissions) m.permissions = withoutPermissions(m.permissions, UNSUPPORTED_PERMISSIONS[target])
   if (m.web_accessible_resources)
     m.web_accessible_resources = dedupeWebAccessibleResources(m.web_accessible_resources)

@@ -26,11 +26,12 @@ import { useFeedLayout } from "./use-feed-layout"
 import { useGroupFeed } from "./use-group-feed"
 import { VideoCard, VideoCardSkeleton } from "./video-card"
 import { isWatched, progressOf } from "./watched"
+import { formatNumber, t, tp, uiLocale, type MessageKey } from "@/lib/i18n"
 
-const KINDS: Array<{ id: FeedKind; label: string }> = [
-  { id: "all", label: "All" },
-  { id: "videos", label: "Videos" },
-  { id: "shorts", label: "Shorts" }
+const KINDS: Array<{ id: FeedKind; label: MessageKey }> = [
+  { id: "all", label: "feedKindAll" },
+  { id: "videos", label: "feedKindVideos" },
+  { id: "shorts", label: "feedKindShorts" }
 ]
 
 const isUnauthorized = (error: unknown) =>
@@ -64,7 +65,7 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
   const rootRef = useRef<HTMLElement>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const [now] = useState(() => Date.now())
-  const locale = document.documentElement.lang || navigator.language || "en"
+  const locale = uiLocale()
 
   // Focus moves into the view on open and back to where it was on close.
   useEffect(() => {
@@ -133,21 +134,21 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
     body = isUnauthorized(feed.groupError) ? (
       <FeedMessage
         icon={<LogIn />}
-        title="Sign in to Nestfeed"
-        description="Your groups and their feeds appear here once you're signed in."
-        action={<PillButton onClick={openDashboard}>Sign in</PillButton>}
+        title={t("commonSignInToNestfeed")}
+        description={t("feedSignInDescription")}
+        action={<PillButton onClick={openDashboard}>{t("commonSignIn")}</PillButton>}
       />
     ) : (
       <FeedMessage
         icon={<AlertCircle />}
-        title="Couldn't load this group"
-        description="Check your connection and try again."
-        action={<PillButton onClick={feed.refetch}>Retry</PillButton>}
+        title={t("feedGroupLoadError")}
+        description={t("commonCheckConnection")}
+        action={<PillButton onClick={feed.refetch}>{t("commonRetry")}</PillButton>}
       />
     )
   } else if (showSkeleton) {
     body = (
-      <FeedGrid label="Loading videos" busy>
+      <FeedGrid label={t("feedLoadingVideos")} busy>
         {Array.from({ length: 12 }, (_, i) => (
           <VideoCardSkeleton key={i} />
         ))}
@@ -157,11 +158,11 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
     body = (
       <FeedMessage
         icon={<Inbox />}
-        title="No YouTube channels in this group yet"
-        description="Add channels with the “Add to group” button under any video, or from Nestfeed."
+        title={t("feedNoChannels")}
+        description={t("feedNoChannelsDescription")}
         action={
           <PillLink href={groupDashboardUrl(groupId)}>
-            Manage in Nestfeed <ExternalLink />
+            {t("feedManageInNestfeed")} <ExternalLink />
           </PillLink>
         }
       />
@@ -170,33 +171,31 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
     body = (
       <FeedMessage
         icon={<AlertCircle />}
-        title="Couldn't load videos"
-        description="YouTube didn't return any of this group's channel feeds."
-        action={<PillButton onClick={feed.refetch}>Retry</PillButton>}
+        title={t("feedVideosLoadError")}
+        description={t("feedVideosLoadErrorDescription")}
+        action={<PillButton onClick={feed.refetch}>{t("commonRetry")}</PillButton>}
       />
     )
   } else if (visible.length === 0) {
     body = (
       <FeedMessage
         icon={<Inbox />}
-        title={filter.kind === "shorts" ? "No Shorts here" : "No videos here"}
-        description={
-          hideWatched ? "You've watched everything recent that matches these filters." : "Nothing recent matches these filters."
-        }
+        title={filter.kind === "shorts" ? t("feedNoShorts") : t("feedNoVideos")}
+        description={hideWatched ? t("feedAllWatched") : t("feedNothingMatches")}
         action={
           <PillButton
             onClick={() => {
               setFilter({ kind: "all", channelKey: null })
               if (hideWatched) setHideWatched(false)
             }}>
-            Show everything
+            {t("feedShowEverything")}
           </PillButton>
         }
       />
     )
   } else {
     body = (
-      <FeedGrid label={`${visible.length} videos`}>
+      <FeedGrid label={tp("videosCount", visible.length)}>
         {visible.map((video) => (
           <VideoCard
             key={video.videoId}
@@ -251,7 +250,7 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
               )}>
               <div
                 role="toolbar"
-                aria-label="Filter videos"
+                aria-label={t("feedFilterVideos")}
                 className="flex items-center [scrollbar-width:none] gap-3 overflow-x-auto">
                 {KINDS.filter((kind) => kind.id !== "shorts" || hasShorts || filter.kind === "shorts").map(
                   (kind) => (
@@ -259,15 +258,15 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
                       key={kind.id}
                       active={filter.kind === kind.id}
                       onClick={() => setKind(kind.id)}
-                      title={kind.id === "videos" ? "Hide Shorts (remembered for this group)" : undefined}>
-                      {kind.label}
+                      title={kind.id === "videos" ? t("feedHideShortsTitle") : undefined}>
+                      {t(kind.label)}
                     </Chip>
                   )
                 )}
                 {(anyWatched || hideWatched) && (
                   <Chip active={hideWatched} onClick={toggleHideWatched} className="pl-2.5">
                     {hideWatched ? <Check className="size-4" /> : <EyeOff className="size-4" />}
-                    Hide watched
+                    {t("feedHideWatched")}
                   </Chip>
                 )}
                 {feed.channels.length > 1 && (
@@ -299,15 +298,13 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
               {newCount > 0 && (
                 <div className={cn("flex min-h-5 items-center gap-2 text-sm", ytf.textSecondary)}>
                   <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-(--nf-yt-cta)" />
-                  <span>
-                    {newCount} new since your last visit
-                  </span>
+                  <span>{tp("feedNewSinceVisit", newCount)}</span>
                   <span aria-hidden>•</span>
                   <button
                     type="button"
                     onClick={visit.markAllSeen}
                     className={cn("cursor-pointer rounded font-medium text-(--nf-yt-cta)", ytf.focus)}>
-                    Mark all as seen
+                    {t("feedMarkAllSeen")}
                   </button>
                 </div>
               )}
@@ -361,7 +358,7 @@ function FeedHeader({
 
       <div className="min-w-0 flex-1">
         <p className={cn("m-0 text-xs font-medium tracking-wide uppercase", ytf.textSecondary)}>
-          Group feed · Nestfeed
+          {t("feedEyebrow")}
         </p>
         <h2
           id={headingId}
@@ -379,7 +376,7 @@ function FeedHeader({
                   <Tooltip key={channel.key} label={channel.name}>
                     <a
                       href={path}
-                      aria-label={`Open ${channel.name} channel`}
+                      aria-label={t("feedOpenChannel", channel.name)}
                       onClick={(event) => navigateToChannel(event, path, channel.ucId)}
                       className={cn("relative rounded-full transition-transform hover:z-10 hover:scale-110 focus-visible:z-10", ytf.focus)}>
                       <ChannelAvatar
@@ -394,8 +391,8 @@ function FeedHeader({
             </span>
           )}
           <span>
-            {channels.length} {channels.length === 1 ? "channel" : "channels"}
-            {videoCount > 0 && ` • ${videoCount} recent videos`}
+            {tp("channelsCount", channels.length)}
+            {videoCount > 0 && ` • ${tp("feedRecentVideos", videoCount)}`}
           </span>
         </div>
       </div>
@@ -404,27 +401,27 @@ function FeedHeader({
         {playAllUrl && (
           <a
             href={playAllUrl}
-            title={`Play ${playAllCount} ${playAllCount === 1 ? "video" : "videos"} as a queue, newest first`}
+            title={tp("feedPlayAllTitle", playAllCount)}
             className={cn(pill, "bg-(--nf-yt-text) text-(--nf-yt-bg) hover:opacity-90", ytf.focus)}>
-            <Play className="fill-current" /> Play all
+            <Play className="fill-current" /> {t("feedPlayAll")}
           </a>
         )}
-        <Tooltip label="Refresh">
+        <Tooltip label={t("feedRefresh")}>
           <button
             type="button"
-            aria-label="Refresh"
+            aria-label={t("feedRefresh")}
             onClick={onRefresh}
             className={cn(ytf.iconButton, ytf.focus)}>
             <RotateCw className={cn(refreshing && "animate-spin")} />
           </button>
         </Tooltip>
         <PillLink href={manageUrl}>
-          Manage in Nestfeed <ExternalLink />
+          {t("feedManageInNestfeed")} <ExternalLink />
         </PillLink>
-        <Tooltip label="Close (Esc)">
+        <Tooltip label={t("feedCloseTooltip")}>
           <button
             type="button"
-            aria-label="Close group feed"
+            aria-label={t("feedClose")}
             onClick={onClose}
             className={cn(ytf.iconButton, ytf.focus)}>
             <X />
@@ -462,22 +459,22 @@ function FeedStatus({
               style={{ width: `${Math.round((settled / Math.max(total, 1)) * 100)}%` }}
             />
           </span>
-          <span>
-            Loading {settled} of {total} channels
-          </span>
+          <span>{tp("feedLoadingProgress", total, [formatNumber(settled)])}</span>
         </>
       )}
       {!loading && failed.length > 0 && (
         <>
           <AlertCircle className="size-4 shrink-0" />
           <span className="truncate">
-            Couldn't load {failed.length === 1 ? failed[0].name : `${failed.length} channels`}
+            {failed.length === 1
+              ? t("feedChannelLoadError", failed[0].name)
+              : tp("feedChannelsLoadError", failed.length)}
           </span>
           <button
             type="button"
             onClick={onRetry}
             className={cn("cursor-pointer rounded font-medium text-(--nf-yt-cta)", ytf.focus)}>
-            Retry
+            {t("commonRetry")}
           </button>
         </>
       )}
@@ -579,8 +576,8 @@ function ChannelChip({
       </button>
       <a
         href={path}
-        aria-label={`Open ${channel.name} channel`}
-        title={`Open ${channel.name} channel`}
+        aria-label={t("feedOpenChannel", channel.name)}
+        title={t("feedOpenChannel", channel.name)}
         onClick={(event) => navigateToChannel(event, path, channel.ucId)}
         className={cn(
           "mr-1 grid size-6 place-items-center rounded-full opacity-0 transition-opacity group-hover/chip:opacity-100 focus-visible:opacity-100 hover:bg-(--nf-yt-active) [&_svg]:size-4",
