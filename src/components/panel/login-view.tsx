@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { CircleAlert, Eye, EyeOff, Loader2 } from "lucide-react"
 import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
-import * as z from "zod"
+import * as z from "zod/mini"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -28,9 +28,10 @@ import {
 } from "./lib/links"
 import { LogoMark } from "./logo"
 
+// zod/mini: same validation as the classic API at a fraction of the bundle size.
 const loginSchema = z.object({
-  email: z.string().email("Enter a valid email address"),
-  password: z.string().min(1, "Password required").min(6, "Min 6 characters")
+  email: z.email("Enter a valid email address"),
+  password: z.string().check(z.minLength(1, "Password required"), z.minLength(6, "Min 6 characters"))
 })
 
 type LoginValues = z.infer<typeof loginSchema>

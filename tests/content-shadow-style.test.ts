@@ -28,3 +28,40 @@ describe("shadow style", () => {
     expect(out).toContain("--tw-shadow: 0 0 #0000;")
   })
 })
+
+describe("shared shadow sheet", () => {
+  it("parses the stylesheet once and adopts it in every shadow root", async () => {
+    const { applyShadowStyle, getShadowSheet } = await import("@/components/content/lib/shadow-style")
+    const cssText = ":root { --shared-test: 1; }"
+    const sheet = getShadowSheet(cssText, { hostDisplay: "block" })
+    expect(getShadowSheet(cssText, { hostDisplay: "block" })).toBe(sheet)
+    expect(getShadowSheet(cssText)).not.toBe(sheet)
+
+    const roots = [0, 1].map(() => document.createElement("div").attachShadow({ mode: "open" }))
+    for (const root of roots) applyShadowStyle(root, cssText, { hostDisplay: "block", extraCss: ".x{}" })
+    for (const root of roots) {
+      if (sheet) {
+        expect(root.adoptedStyleSheets).toContain(sheet)
+        expect(root.querySelectorAll("style").length).toBe(1)
+      } else {
+        expect(root.querySelector("style")?.textContent).toContain(":root, :host { --shared-test: 1; }")
+      }
+      expect(root.lastElementChild?.textContent).toBe(".x{}")
+    }
+  })
+
+  it("falls back to a <style> element when adoption fails", async () => {
+    const { applyShadowStyle } = await import("@/components/content/lib/shadow-style")
+    const root = document.createElement("div").attachShadow({ mode: "open" })
+    Object.defineProperty(root, "adoptedStyleSheets", {
+      get: () => [],
+      set: () => {
+        throw new Error("refused")
+      }
+    })
+    applyShadowStyle(root, ":root { --fallback-test: 1; }", { hostDisplay: "inline-flex" })
+    const style = root.querySelector("style")
+    expect(style?.textContent).toContain(":root, :host { --fallback-test: 1; }")
+    expect(style?.textContent).toContain(":host { display: inline-flex; }")
+  })
+})

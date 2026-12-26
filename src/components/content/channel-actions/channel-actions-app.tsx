@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 import { useContentContext } from "../content-root"
 import { useYouTubeLocation } from "../hooks/use-youtube-location"
 import { buildGroupTree, flattenGroupTree } from "../lib/group-tree"
-import { toShadowCss } from "../lib/shadow-style"
+import { applyShadowStyle } from "../lib/shadow-style"
 import { EMPTY_CHANNEL, type ChannelInfo } from "../lib/youtube"
 import { GROUPS_PARAMS, useQuickAdd } from "../quick-add/use-quick-add"
 import { askBridge } from "./bridge"
@@ -34,25 +34,10 @@ export function ChannelActionsApp({ cssText }: { cssText: string }) {
   return <SignedInActions cssText={cssText} />
 }
 
-function useSharedSheet(cssText: string) {
-  return useMemo(() => {
-    const css = toShadowCss(cssText, { hostDisplay: "inline-flex" })
-    let sheet: CSSStyleSheet | null = null
-    try {
-      sheet = new CSSStyleSheet()
-      sheet.replaceSync(css)
-    } catch {
-      sheet = null
-    }
-    return { css, sheet }
-  }, [cssText])
-}
-
 function SignedInActions({ cssText }: { cssText: string }) {
   useGroupsChangedRefresh()
   const { dark } = useContentContext()
   const groupsQuery = useGroups(GROUPS_PARAMS)
-  const styles = useSharedSheet(cssText)
   const [pills, setPills] = useState<PillMount[]>([])
   const [request, setRequest] = useState<CardOpenRequest | null>(null)
   const scannerRef = useRef<CardScanner | null>(null)
@@ -68,20 +53,7 @@ function SignedInActions({ cssText }: { cssText: string }) {
       host.style.cssText =
         kind === "header" ? "display:inline-flex;align-items:center;vertical-align:top" : "display:inline-flex;align-items:center"
       const root = host.attachShadow({ mode: "open" })
-      let adopted = false
-      if (styles.sheet) {
-        try {
-          root.adoptedStyleSheets = [styles.sheet]
-          adopted = true
-        } catch {
-          adopted = false
-        }
-      }
-      if (!adopted) {
-        const style = document.createElement("style")
-        style.textContent = styles.css
-        root.appendChild(style)
-      }
+      applyShadowStyle(root, cssText, { hostDisplay: "inline-flex" })
       const container = document.createElement("div")
       container.setAttribute("data-container", "")
       root.appendChild(container)
@@ -102,7 +74,7 @@ function SignedInActions({ cssText }: { cssText: string }) {
       scanner.stop()
       scannerRef.current = null
     }
-  }, [styles])
+  }, [cssText])
 
   useEffect(() => scannerRef.current?.setIndex(index), [index])
   useEffect(() => scannerRef.current?.setDark(dark), [dark])

@@ -1,5 +1,6 @@
 import cssText from "data-text:../style.css"
 import type {
+  PlasmoCreateShadowRoot,
   PlasmoCSConfig,
   PlasmoCSUIProps,
   PlasmoGetInlineAnchorList,
@@ -7,7 +8,7 @@ import type {
 } from "plasmo"
 
 import { ContentRoot } from "@/components/content/content-root"
-import { createShadowStyle } from "@/components/content/lib/shadow-style"
+import { shadowRootFactory } from "@/components/content/lib/shadow-style"
 import {
   findGuideAnchor,
   findMiniGuideAnchor,
@@ -19,10 +20,12 @@ import { NestfeedSidebar } from "@/components/content/sidebar/nestfeed-sidebar"
 
 export const config: PlasmoCSConfig = {
   matches: ["https://youtube.com/*", "https://www.youtube.com/*"],
-  all_frames: true
+  all_frames: false
 }
 
-export const getStyle = () => createShadowStyle(cssText, { hostDisplay: "block" })
+export const createShadowRoot: PlasmoCreateShadowRoot = shadowRootFactory(cssText, {
+  hostDisplay: "block"
+})
 
 /** One host per mount point; Plasmo checks "already mounted" by host id. */
 export const getShadowHostId: PlasmoGetShadowHostId = (anchor) =>

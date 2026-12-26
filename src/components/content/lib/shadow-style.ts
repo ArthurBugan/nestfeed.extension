@@ -96,3 +96,99 @@ export function createShadowStyle(
   style.textContent = toShadowCss(cssText, options)
   return style
 }
+
+/*
+ * Shared constructable stylesheets.
+ *
+ * Every content script inlines the same ~85 KB stylesheet, and each one mounts
+ * several shadow roots (inline UI, overlay portal, pills). Parsing it once per
+ * root is the main first-render cost of the injected UI, so the parsed sheet is
+ * cached per (cssText, hostDisplay) and adopted by every root. The cache lives
+ * on globalThis, which content scripts of the extension share within a frame
+ * (one isolated world), so all scripts reuse one sheet.
+ */
+const SHEET_CACHE_KEY = "__nestfeedShadowSheets"
+
+interface SheetEntry {
+  css: string
+  sheet: CSSStyleSheet | null | undefined
+}
+
+type SheetCache = Map<string, Map<string, SheetEntry>>
+
+function sheetEntry(cssText: string, options: ShadowStyleOptions): SheetEntry {
+  const g = globalThis as typeof globalThis & { [SHEET_CACHE_KEY]?: SheetCache }
+  const cache = (g[SHEET_CACHE_KEY] ??= new Map())
+  let byHost = cache.get(cssText)
+  if (!byHost) cache.set(cssText, (byHost = new Map()))
+  const key = options.hostDisplay ?? ""
+  let entry = byHost.get(key)
+  if (!entry) byHost.set(key, (entry = { css: toShadowCss(cssText, options), sheet: undefined }))
+  return entry
+}
+
+/**
+ * The parsed shadow stylesheet for `cssText`, built once per frame. `null`
+ * where constructable stylesheets are unavailable.
+ */
+export function getShadowSheet(
+  cssText: string,
+  options: ShadowStyleOptions = {}
+): CSSStyleSheet | null {
+  const entry = sheetEntry(cssText, options)
+  if (entry.sheet === undefined) {
+    try {
+      entry.sheet = new CSSStyleSheet()
+      entry.sheet.replaceSync(entry.css)
+    } catch {
+      entry.sheet = null
+    }
+  }
+  return entry.sheet
+}
+
+/**
+ * Styles a shadow root with the shared sheet (adoptedStyleSheets), falling
+ * back to a <style> element where adoption is unsupported or refused (e.g.
+ * Firefox content scripts, whose sheets belong to another compartment).
+ * `extraCss` goes in a small per-root <style> element.
+ */
+export function applyShadowStyle(
+  root: ShadowRoot,
+  cssText: string,
+  options: ShadowStyleOptions & { extraCss?: string } = {}
+) {
+  const { extraCss, ...sheetOptions } = options
+  const sheet = getShadowSheet(cssText, sheetOptions)
+  let adopted = false
+  if (sheet) {
+    try {
+      root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]
+      adopted = root.adoptedStyleSheets.includes(sheet)
+    } catch {
+      adopted = false
+    }
+  }
+  if (!adopted) {
+    const style = document.createElement("style")
+    style.textContent = sheetEntry(cssText, sheetOptions).css
+    root.prepend(style)
+  }
+  if (extraCss) {
+    const style = document.createElement("style")
+    style.textContent = extraCss
+    root.appendChild(style)
+  }
+}
+
+/** Plasmo `createShadowRoot` export: an open shadow root using the shared sheet. */
+export function shadowRootFactory(
+  cssText: string,
+  options: ShadowStyleOptions & { extraCss?: string } = {}
+) {
+  return (host: HTMLElement) => {
+    const root = host.attachShadow({ mode: "open" })
+    applyShadowStyle(root, cssText, options)
+    return root
+  }
+}

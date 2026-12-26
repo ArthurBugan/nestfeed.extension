@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 
-import { createShadowStyle } from "../lib/shadow-style"
+import { applyShadowStyle } from "../lib/shadow-style"
 
 /**
  * Popovers, tooltips, dialogs and toasts from content scripts are portaled
@@ -29,7 +29,7 @@ function acquire(id: string, cssText: string): OverlayEntry {
     host.style.cssText =
       "position:fixed;top:0;left:0;width:0;height:0;z-index:2147483647;"
     const shadow = host.attachShadow({ mode: "open" })
-    shadow.appendChild(createShadowStyle(cssText))
+    applyShadowStyle(shadow, cssText)
     const container = document.createElement("div")
     container.className = "nf-root"
     shadow.appendChild(container)

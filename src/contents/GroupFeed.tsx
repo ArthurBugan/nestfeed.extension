@@ -1,10 +1,14 @@
 import cssText from "data-text:../style.css"
-import type { PlasmoCSConfig, PlasmoGetShadowHostId } from "plasmo"
+import type {
+  PlasmoCreateShadowRoot,
+  PlasmoCSConfig,
+  PlasmoGetShadowHostId
+} from "plasmo"
 
 import { ContentRoot } from "@/components/content/content-root"
 import { GroupFeedView } from "@/components/content/group-feed/group-feed-view"
 import { useGroupFeedRoute } from "@/components/content/group-feed/use-group-feed-route"
-import { createShadowStyle } from "@/components/content/lib/shadow-style"
+import { shadowRootFactory } from "@/components/content/lib/shadow-style"
 
 /**
  * Group feed: a full-width page of the latest uploads from every channel in a
@@ -22,11 +26,9 @@ export const getShadowHostId: PlasmoGetShadowHostId = () => "nestfeed-group-feed
  * the view above YouTube's own popups (account menu, notifications, overlay
  * guide). Drop it just under the masthead's layers instead.
  */
-export const getStyle = () => {
-  const style = createShadowStyle(cssText)
-  style.textContent += "\n#plasmo-shadow-container { z-index: 2019 !important; }"
-  return style
-}
+export const createShadowRoot: PlasmoCreateShadowRoot = shadowRootFactory(cssText, {
+  extraCss: "#plasmo-shadow-container { z-index: 2019 !important; }"
+})
 
 function GroupFeedApp() {
   const { groupId, close } = useGroupFeedRoute()

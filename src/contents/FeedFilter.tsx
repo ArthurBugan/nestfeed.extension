@@ -1,10 +1,15 @@
 import cssText from "data-text:../style.css"
-import type { PlasmoCSConfig, PlasmoCSUIProps, PlasmoGetInlineAnchor } from "plasmo"
+import type {
+  PlasmoCreateShadowRoot,
+  PlasmoCSConfig,
+  PlasmoCSUIProps,
+  PlasmoGetInlineAnchor
+} from "plasmo"
 
 import { ContentRoot } from "@/components/content/content-root"
 import { FeedFilterBar } from "@/components/content/feed-filter/feed-filter-bar"
 import { getFeedPage } from "@/components/content/feed-filter/match"
-import { createShadowStyle } from "@/components/content/lib/shadow-style"
+import { shadowRootFactory } from "@/components/content/lib/shadow-style"
 
 /** Group chips above the Subscriptions / Home / search result lists. Top frame only. */
 export const config: PlasmoCSConfig = {
@@ -15,11 +20,10 @@ export const config: PlasmoCSConfig = {
  * In-flow row: Plasmo's max z-index on its shadow container would paint it
  * above the masthead's popups and the group feed view, so reset it.
  */
-export const getStyle = () => {
-  const style = createShadowStyle(cssText, { hostDisplay: "block" })
-  style.textContent += "\n#plasmo-shadow-container { z-index: auto !important; }"
-  return style
-}
+export const createShadowRoot: PlasmoCreateShadowRoot = shadowRootFactory(cssText, {
+  hostDisplay: "block",
+  extraCss: "#plasmo-shadow-container { z-index: auto !important; }"
+})
 
 /**
  * Inserted right before the list of cards, inside the current (visible)

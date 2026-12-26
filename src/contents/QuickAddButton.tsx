@@ -1,17 +1,22 @@
 import cssText from "data-text:../style.css"
-import type { PlasmoCSConfig, PlasmoCSUIProps, PlasmoGetInlineAnchor } from "plasmo"
+import type {
+  PlasmoCreateShadowRoot,
+  PlasmoCSConfig,
+  PlasmoCSUIProps,
+  PlasmoGetInlineAnchor
+} from "plasmo"
 
 import { ContentRoot } from "@/components/content/content-root"
-import { createShadowStyle } from "@/components/content/lib/shadow-style"
+import { shadowRootFactory } from "@/components/content/lib/shadow-style"
 import { getPageKind } from "@/components/content/lib/youtube"
 import { QuickAdd } from "@/components/content/quick-add/quick-add"
 
 export const config: PlasmoCSConfig = {
   matches: ["https://youtube.com/*", "https://www.youtube.com/*"],
-  all_frames: true
+  all_frames: false
 }
 
-export const getStyle = () => createShadowStyle(cssText)
+export const createShadowRoot: PlasmoCreateShadowRoot = shadowRootFactory(cssText)
 
 /** Watch page: appended to the owner row, right after Subscribe/Join. */
 const WATCH_ANCHORS = [
