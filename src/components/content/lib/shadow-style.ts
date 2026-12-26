@@ -6,10 +6,10 @@
  *
  * 1. Design tokens are declared on `:root`, which never matches inside a
  *    shadow tree. Every `:root` selector is widened to `:root, :host`.
- * 2. Tailwind's scale is rem based and PostCSS rewrites rem to px with a 12px
- *    base (YouTube sets html { font-size: 10px }). Content UI pins the scale
- *    back to a 16px grid with px values so a `p-3` / `text-sm` / `rounded-lg`
- *    here renders exactly like on nestfeed.app, whatever the host page does.
+ * 2. Tailwind's scale is rem based; PostCSS rewrites rem to px (16px base) so
+ *    YouTube's html { font-size: 10px } has no effect. Content UI also pins
+ *    the core scale in px so a `p-3` / `text-sm` / `rounded-lg` here renders
+ *    exactly like on nestfeed.app, whatever the host page does.
  */
 const CONTENT_SCALE = `
 :host {
