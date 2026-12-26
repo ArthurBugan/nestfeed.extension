@@ -1,0 +1,125 @@
+import { Copy, Ellipsis, ExternalLink, Globe, Trash2 } from "lucide-react"
+import { toast } from "sonner"
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu"
+import { cn, getChannelUrl } from "@/lib/utils"
+
+import { usePanelActions } from "./panel-actions"
+
+export interface ChannelRowData {
+  id: string
+  name: string
+  url?: string
+  thumbnail?: string
+  contentType?: string
+  groupId?: string
+  groupName?: string
+}
+
+const TYPE_LABEL: Record<string, string> = {
+  youtube: "YouTube",
+  anime: "Crunchyroll",
+  website: "Website"
+}
+
+/** A channel/page inside a group: opens in a new tab, with a small menu. */
+export function ChannelRow({
+  channel,
+  showGroup = false,
+  className
+}: {
+  channel: ChannelRowData
+  showGroup?: boolean
+  className?: string
+}) {
+  const { removeChannel } = usePanelActions()
+  const href = getChannelUrl(channel.contentType, channel.url)
+  const typeLabel = channel.contentType ? TYPE_LABEL[channel.contentType] : ""
+  const subtitle = showGroup ? channel.groupName : undefined
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(href)
+      toast.success("Link copied")
+    } catch {
+      toast.error("Couldn't copy the link")
+    }
+  }
+
+  return (
+    <li className={cn("group/channel relative flex items-center", className)}>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={channel.name}
+        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-1.5 pr-9 text-sm text-muted-foreground outline-none transition-colors hover:bg-accent/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50">
+        <Avatar className="size-5 ring-1 ring-border">
+          <AvatarImage
+            src={channel.thumbnail}
+            alt=""
+            className="object-cover"
+          />
+          <AvatarFallback className="bg-muted text-muted-foreground">
+            <Globe className="size-3" aria-hidden="true" />
+          </AvatarFallback>
+        </Avatar>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate">{channel.name}</span>
+          {subtitle && (
+            <span className="block truncate text-xs text-muted-foreground/80">
+              {subtitle}
+            </span>
+          )}
+        </span>
+        <span className="sr-only">
+          {typeLabel ? `(${typeLabel}, opens in a new tab)` : "(opens in a new tab)"}
+        </span>
+      </a>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label={`More actions for ${channel.name}`}
+            className="absolute right-1 text-muted-foreground opacity-0 transition-opacity group-hover/channel:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100">
+            <Ellipsis />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-48">
+          <DropdownMenuItem asChild>
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              <ExternalLink />
+              Open in new tab
+            </a>
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={copyLink}>
+            <Copy />
+            Copy link
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            variant="destructive"
+            onSelect={() =>
+              removeChannel({
+                id: channel.id,
+                name: channel.name,
+                groupId: channel.groupId
+              })
+            }>
+            <Trash2 />
+            Remove from group
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </li>
+  )
+}

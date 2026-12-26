@@ -182,7 +182,6 @@ const updateChannel = async (
 const updateChannelsBatch = async (
   data: BatchUpdateChannelRequest
 ): Promise<Channel[]> => {
-  console.log("updateChannelsBatch", data)
   const groupId = data.channels[0].groupId
   const response = await apiClient.patch<ApiResponse<Channel[]>>(
     `/api/v3/channels/${groupId}/batch`,
@@ -207,8 +206,10 @@ export function useCreateChannel() {
   return useMutation({
     mutationFn: (data: CreateChannelRequest) => createChannel(data),
     onSuccess: () => {
-      // Invalidate and refetch the channels query to update the UI
+      // A new channel changes channel lists and group membership/counts
       queryClient.invalidateQueries({ queryKey: queryKeys.channels() })
+      queryClient.invalidateQueries({ queryKey: ["groups"] })
+      queryClient.invalidateQueries({ queryKey: ["group"] })
     }
   })
 }
@@ -257,7 +258,6 @@ export function useUpdateChannelsBatch() {
       queryClient.invalidateQueries({ queryKey: queryKeys.channels() })
       // Invalidate the specific group query to update the UI
 
-      console.log("updatedChannels", updatedChannels)
       if (updatedChannels.length > 0) {
         queryClient.invalidateQueries({
           queryKey: queryKeys.group(updatedChannels[0].groupId)

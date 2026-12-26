@@ -97,7 +97,7 @@ describe("channel mutations", () => {
 			url: `${API}/api/v3/groups/g1/channels`,
 			body: payload,
 		});
-		expect(keys(invalidate)).toEqual([["channels"]]);
+		expect(keys(invalidate)).toEqual([["channels"], ["groups"], ["group"]]);
 	});
 
 	it("useUpdateChannel patches and invalidates lists and details", async () => {

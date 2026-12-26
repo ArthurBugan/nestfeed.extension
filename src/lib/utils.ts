@@ -13,8 +13,6 @@ export function getChannelUrl(
 ): string {
   if (!url) return "#"
 
-  console.log("contentType", contentType, url)
-
   switch (contentType) {
     case "anime":
       return `https://crunchyroll.com/series/${url}`

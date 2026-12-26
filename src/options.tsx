@@ -1,129 +1,207 @@
-import type { PlasmoCSConfig } from "plasmo"
-import { useEffect } from "react"
-import * as z from "zod"
-
-import { useStorage } from "@plasmohq/storage/hook"
-
-import { Button } from "@/components/ui/button"
-
+import "@fontsource-variable/geist"
 import "./style.css"
+
+import { QueryClientProvider } from "@tanstack/react-query"
+import {
+  ArrowUpRight,
+  Heart,
+  LayoutDashboard,
+  Layers,
+  Mail,
+  Sparkles,
+  Tv
+} from "lucide-react"
+import type { ElementType, ReactNode } from "react"
+
+import { useColorScheme } from "@/components/panel/hooks/use-color-scheme"
+import {
+  CONTACT_EMAIL,
+  DASHBOARD_URL,
+  SUPPORT_URL,
+  WEB_URL
+} from "@/components/panel/lib/links"
+import { Logo } from "@/components/panel/logo"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle
+} from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { useUser } from "@/hooks/useQuery/useUser"
+import { queryClient } from "@/hooks/utils/queryClient"
 
-const schema = z.object({
-  email: z.string().email()
-})
+/** chrome.i18n with an English fallback (the API is missing in some hosts). */
+function t(key: string, fallback: string) {
+  try {
+    return chrome?.i18n?.getMessage(key) || fallback
+  } catch {
+    return fallback
+  }
+}
 
-export type Schema = z.infer<typeof schema>
+const FEATURES: { icon: ElementType<{ className?: string }>; title: string; text: string }[] = [
+  {
+    icon: Layers,
+    title: "Organize your subscriptions",
+    text: "Sort YouTube channels, Crunchyroll series and websites into nested groups."
+  },
+  {
+    icon: Tv,
+    title: "Right inside YouTube",
+    text: "Your groups appear in the YouTube sidebar and in the browser side panel."
+  },
+  {
+    icon: Sparkles,
+    title: "Stay up to date",
+    text: "Catch the latest videos from the creators you care about, without the noise."
+  },
+  {
+    icon: Heart,
+    title: "Open source and free",
+    text: "Nestfeed is built in the open and free to use."
+  }
+]
 
-export const config: PlasmoCSConfig = {
-  matches: ["https://youtube.com/*", "https://www.youtube.com/*"],
-  all_frames: true
+function AccountCard() {
+  const { userData, loading } = useUser()
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Account</CardTitle>
+        <CardDescription>
+          Groups and channels are managed on nestfeed.app.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-wrap items-center justify-between gap-3">
+        {loading ? (
+          <Skeleton className="h-4 w-48" />
+        ) : userData?.email ? (
+          <p className="min-w-0 text-sm">
+            Signed in as{" "}
+            <span className="font-medium break-all">{userData.email}</span>
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">You're not signed in.</p>
+        )}
+        <Button asChild size="sm" variant={userData?.email ? "outline" : "default"}>
+          <a href={DASHBOARD_URL} target="_blank" rel="noopener noreferrer">
+            <LayoutDashboard />
+            {userData?.email
+              ? "Manage subscriptions"
+              : t("sidebar_unauthorized", "Login to Nestfeed")}
+          </a>
+        </Button>
+      </CardContent>
+    </Card>
+  )
+}
+
+function LinkRow({
+  href,
+  icon: Icon,
+  children
+}: {
+  href: string
+  icon: ElementType<{ className?: string }>
+  children: ReactNode
+}) {
+  return (
+    <a
+      href={href}
+      target={href.startsWith("mailto:") ? undefined : "_blank"}
+      rel="noopener noreferrer"
+      className="group flex items-center gap-3 px-5 py-3 text-sm outline-none transition-colors hover:bg-accent/40 focus-visible:bg-accent/40">
+      <span className="grid size-8 place-items-center rounded-md border bg-background text-muted-foreground">
+        <Icon className="size-4" />
+      </span>
+      <span className="flex-1 font-medium">{children}</span>
+      <ArrowUpRight className="size-4 text-muted-foreground/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+    </a>
+  )
 }
 
 function Options() {
-  const { userData, loading: isLoadingUser, error: userError } = useUser()
-
-  useEffect(() => {
-    if (document.querySelector("html[dark]") != null) {
-      document
-        .querySelectorAll("plasmo-csui")
-        .forEach((e) => e.classList.add("dark"))
-    }
-  }, [])
-
-  if (!userData) {
-    return (
-      <div className="flex justify-center items-center w-full h-screen bg-primary">
-        <div className="shadow-lg bg-primary">
-          <Button
-            variant="secondary"
-            className="w-40 h-24"
-            onClick={() =>
-              window.open("https://nestfeed.app/dashboard/groups")
-            }>
-            <span className="text-3xl">
-              {chrome.i18n.getMessage("sidebar_unauthorized")}
-            </span>
-          </Button>
-        </div>
-      </div>
-    )
-  }
+  useColorScheme()
 
   return (
-    <div className="flex justify-center items-center w-full h-screen bg-primary">
-      <div className="p-6 w-full max-w-lg rounded-lg shadow-lg bg-secondary">
-        <div className="space-y-2 text-center">
-          <h1 className="text-4xl font-bold tracking-tight hover:text-gray-700 text-primary">
-            Support Nestfeed through Donations
-          </h1>
-          <p className="text-primary text-[1.4rem]">
-            Nestfeed is a completely open-source YouTube extension that makes it
-            easy to manage your subscriptions. Consider supporting our project
-            through a donation.
+    <div className="min-h-screen bg-background">
+      <header className="border-b">
+        <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-6">
+          <a
+            href={WEB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+            <Logo />
+          </a>
+          <Button asChild size="sm" variant="ghost">
+            <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+              <Heart />
+              {t("popup_support", "Support me")}
+            </a>
+          </Button>
+        </div>
+      </header>
+
+      <main className="mx-auto grid max-w-2xl gap-6 px-6 py-10">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Nestfeed</h1>
+          <p className="text-sm text-muted-foreground">
+            Nestfeed is a completely open-source extension that makes it easy to
+            manage your subscriptions. Consider supporting the project with a
+            donation.
           </p>
         </div>
-        <div className="space-y-8">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Button className="my-5 w-full" variant="secondary">
-              <a
-                className="text-lg font-medium text-gray-900 underline underline-offset-2 hover:text-gray-700 text-primary"
-                target="_blank"
-                href="https://ko-fi.com/scriptingarthur">
-                {chrome.i18n.getMessage("popup_support")}
-              </a>
-            </Button>
-            <Button className="my-5 w-full" variant="secondary">
-              <a
-                className="text-lg font-medium text-gray-900 underline underline-offset-2 hover:text-gray-700 text-primary"
-                target="_blank"
-                href="https://nestfeed.app/dashboard/groups">
-                Manage Subscriptions
-              </a>
-            </Button>
-          </div>
-          <div className="space-y-4">
-            <h2 className="text-3xl font-bold">Nestfeed Features:</h2>
-            <ul className="space-y-2 text-primary text-[1.4rem]">
-              <li>
-                <strong className="font-bold text-primary">
-                  Organize your YouTube subscriptions
-                </strong>{" "}
-                into custom collections for easy access.
-              </li>
-              <li>
-                <strong className="font-bold text-primary">
-                  Discover new content
-                </strong>{" "}
-                from your favorite creators in a clean, distraction-free layout.
-              </li>
-              <li>
-                <strong className="font-bold text-primary">
-                  Stay up-to-date
-                </strong>{" "}
-                with the latest videos from your subscribed channels.
-              </li>
-              <li>
-                <strong className="font-bold text-primary">
-                  Completely open-source
-                </strong>{" "}
-                and free to use.
-              </li>
+
+        <AccountCard />
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Features</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {FEATURES.map(({ icon: Icon, title, text }) => (
+                <li key={title} className="flex gap-3">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-md border bg-background text-primary">
+                    <Icon className="size-4" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium">{title}</p>
+                    <p className="text-sm text-muted-foreground">{text}</p>
+                  </div>
+                </li>
+              ))}
             </ul>
+          </CardContent>
+        </Card>
+
+        <Card className="overflow-hidden">
+          <CardHeader className="pb-3">
+            <CardTitle>Help & support</CardTitle>
+          </CardHeader>
+          <div className="divide-y border-t">
+            <LinkRow href={SUPPORT_URL} icon={Heart}>
+              Support Nestfeed on Ko-fi
+            </LinkRow>
+            <LinkRow href={`mailto:${CONTACT_EMAIL}`} icon={Mail}>
+              Contact support
+            </LinkRow>
           </div>
-          <div className="text-center text-smtext-primary text-[1.4rem]">
-            Need help?
-            <a
-              className="text-lg font-medium text-gray-900 underline underline-offset-2 hover:text-gray-700 text-primary"
-              href="mailto:admin@nestfeed.app">
-              {" "}
-              Contact Support
-            </a>
-          </div>
-        </div>
-      </div>
+        </Card>
+      </main>
     </div>
   )
 }
 
-export default Options
+export default function OptionsPage() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Options />
+    </QueryClientProvider>
+  )
+}

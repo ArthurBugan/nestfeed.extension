@@ -149,9 +149,19 @@ describe("ApiClient", () => {
 			});
 		});
 
-		it("on 401 shows a session-expired toast and rejects", async () => {
+		it("on anonymous 401 rejects without a session-expired toast", async () => {
 			mockFetch(() => jsonResponse({ message: "Unauthenticated" }, 401));
 			await expect(new ApiClient(BASE).get("/me")).rejects.toMatchObject({
+				status: 401,
+			});
+			expect(toastMock.error).not.toHaveBeenCalled();
+		});
+
+		it("on authenticated 401 shows a session-expired toast and rejects", async () => {
+			mockFetch(() => jsonResponse({ message: "Unauthenticated" }, 401));
+			const client = new ApiClient(BASE);
+			client.setAuthToken("expired");
+			await expect(client.get("/me")).rejects.toMatchObject({
 				status: 401,
 				message: "Unauthenticated",
 			});

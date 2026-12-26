@@ -46,7 +46,9 @@ class ApiClient {
 				const response = await fetch(url, config);
 
 				if (!response.ok) {
-					if (response.status === 401) {
+					// Only a request that carried a token means a session expired;
+					// anonymous 401s (e.g. the signed-out /me check) are expected.
+					if (response.status === 401 && headers.Authorization) {
 						toast.error("Session expired. Please log in again.");
 					}
 					const errorData = await response.json().catch(() => ({
