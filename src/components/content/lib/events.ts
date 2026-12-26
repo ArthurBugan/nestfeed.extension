@@ -6,13 +6,6 @@
  */
 export const GROUPS_CHANGED_EVENT = "nestfeed:groups-changed"
 export const OPEN_ADD_WEBSITE_EVENT = "nestfeed:open-add-website"
-/** `detail: { groupId: string }`. Dispatched when a group's name is clicked in the guide. */
-export const OPEN_GROUP_FEED_EVENT = "nestfeed:open-group-feed"
-
-export interface OpenGroupFeedDetail {
-  groupId: string
-}
-
 export function notifyGroupsChanged() {
   document.dispatchEvent(new CustomEvent(GROUPS_CHANGED_EVENT))
 }
@@ -33,10 +26,12 @@ export interface OpenGroupFeedDetail {
   groupId: string
 }
 
-export function openGroupFeed(groupId: string) {
-  document.dispatchEvent(
+/** Returns true when a listener (the group feed view) handled the event. */
+export function openGroupFeed(groupId: string): boolean {
+  return !document.dispatchEvent(
     new CustomEvent<OpenGroupFeedDetail>(OPEN_GROUP_FEED_EVENT, {
-      detail: { groupId }
+      detail: { groupId },
+      cancelable: true
     })
   )
 }
@@ -44,7 +39,11 @@ export function openGroupFeed(groupId: string) {
 export function onOpenGroupFeed(listener: (groupId: string) => void) {
   const handler = (event: Event) => {
     const groupId = (event as CustomEvent<Partial<OpenGroupFeedDetail>>).detail?.groupId
-    if (groupId) listener(String(groupId))
+    if (!groupId) return
+    // Tell the dispatcher (e.g. the sidebar) the feed handled it, so it does
+    // not fall back to expanding the group.
+    event.preventDefault()
+    listener(String(groupId))
   }
   document.addEventListener(OPEN_GROUP_FEED_EVENT, handler)
   return () => document.removeEventListener(OPEN_GROUP_FEED_EVENT, handler)

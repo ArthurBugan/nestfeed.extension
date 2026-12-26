@@ -61,11 +61,30 @@ export interface ShadowStyleOptions {
   hostDisplay?: "block" | "inline-flex" | "contents"
 }
 
+/**
+ * Chrome ignores `@property` inside shadow roots, so Tailwind v4 utilities
+ * that rely on registered defaults (shadow-*, ring-*, translate-*, scale-*,
+ * the enter/exit animations) would read undefined variables. Re-declare every
+ * registered initial value as a plain custom property, as Tailwind's own
+ * fallback for browsers without @property does.
+ */
+export function propertyFallbacks(cssText: string): string {
+  const decls: string[] = []
+  const re = /@property\s+(--[\w-]+)\s*\{([^}]*)\}/g
+  for (const [, name, body] of cssText.matchAll(re)) {
+    const initial = body.match(/initial-value:\s*([^;]+);?/)
+    if (initial) decls.push(`${name}: ${initial[1].trim()};`)
+  }
+  return decls.length
+    ? `@layer properties {\n  :host, *, ::before, ::after, ::backdrop {\n    ${decls.join("\n    ")}\n  }\n}`
+    : ""
+}
+
 export function toShadowCss(cssText: string, options: ShadowStyleOptions = {}) {
   const host = options.hostDisplay
     ? `:host { display: ${options.hostDisplay}; }`
     : ""
-  return `${cssText.replace(/:root\b(?!\s*,\s*:host)/g, ":root, :host")}\n${CONTENT_SCALE}\n${host}`
+  return `${cssText.replace(/:root\b(?!\s*,\s*:host)/g, ":root, :host")}\n${propertyFallbacks(cssText)}\n${CONTENT_SCALE}\n${host}`
 }
 
 /** Builds the <style> element returned from a content script's `getStyle`. */

@@ -4,7 +4,7 @@
  * unit tested against static markup.
  */
 
-import { OPEN_GROUP_FEED_EVENT, type OpenGroupFeedDetail } from "../lib/events"
+import { openGroupFeed } from "../lib/events"
 
 export type GuideMount = "guide" | "mini"
 
@@ -100,10 +100,5 @@ export function openFullGuide() {
  * listener handled it (called `preventDefault()`), so callers can fall back.
  */
 export function requestGroupFeed(groupId: string) {
-  const event = new CustomEvent<OpenGroupFeedDetail>(OPEN_GROUP_FEED_EVENT, {
-    detail: { groupId },
-    cancelable: true
-  })
-  document.dispatchEvent(event)
-  return event.defaultPrevented
+  return openGroupFeed(groupId)
 }
