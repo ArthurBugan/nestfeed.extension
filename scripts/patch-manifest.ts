@@ -5,7 +5,7 @@
  *
  * The version always comes from package.json.
  */
-import { readFileSync, writeFileSync } from "node:fs"
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 import pkg from "../package.json"
@@ -31,7 +31,18 @@ type Manifest = Record<string, any>
  * with an ID it can't change. Override with FIREFOX_ADDON_ID if the listing
  * uses another one.
  */
-export const GECKO_ID = process.env.FIREFOX_ADDON_ID || "nestfeed@nestfeed.app"
+export const GECKO_ID =
+  process.env.FIREFOX_ADDON_ID || "{f9477bdb-fc93-412a-a864-5e8667e1d8cd}"
+
+/**
+ * Nestfeed brand icons (assets/brand/nestfeed) shipped in the Firefox build,
+ * copied to icons/ in the build dir. Keys are the manifest sizes.
+ */
+export const BRAND_ICON_SIZES = [16, 32, 48, 64, 96, 128] as const
+export const BRAND_ICONS: Record<string, string> = Object.fromEntries(
+  BRAND_ICON_SIZES.map((size) => [String(size), `icons/nestfeed-${size}.png`])
+)
+const BRAND_TARGETS: Target[] = ["firefox"]
 /**
  * 140 (current ESR) is the first Firefox that understands
  * `data_collection_permissions`; it also has scripting.registerContentScripts
@@ -86,12 +97,17 @@ export function patchManifest(target: Target, manifest: Manifest, version: strin
       break
     case "firefox":
       m.name = NAME
-      m.browser_action = { ...(m.browser_action ?? {}), default_title: NAME }
+      m.icons = BRAND_ICONS
+      m.browser_action = {
+        ...(m.browser_action ?? {}),
+        default_title: NAME,
+        default_icon: BRAND_ICONS
+      }
       delete m.browser_action.default_popup
       m.sidebar_action = {
         default_panel: "sidepanel.html",
         default_title: NAME,
-        ...(m.browser_action.default_icon ? { default_icon: m.browser_action.default_icon } : {})
+        default_icon: BRAND_ICONS
       }
       // MV3-only / Chrome-only keys Plasmo copies from package.json.
       delete m.side_panel
@@ -148,6 +164,14 @@ if (import.meta.main) {
   const file = join(dir, "manifest.json")
   const manifest = await Bun.file(file).json()
   await Bun.write(file, JSON.stringify(patchManifest(target, manifest, pkg.version), null, 2))
+  if (BRAND_TARGETS.includes(target)) {
+    mkdirSync(join(dir, "icons"), { recursive: true })
+    for (const size of BRAND_ICON_SIZES)
+      copyFileSync(
+        join(import.meta.dir, `../assets/brand/nestfeed/icon${size}.png`),
+        join(dir, BRAND_ICONS[String(size)])
+      )
+  }
   if (target === "safari") {
     const panel = readFileSync(join(dir, "sidepanel.html"), "utf8")
     writeFileSync(join(dir, "popup.html"), toSafariPopupHtml(panel))

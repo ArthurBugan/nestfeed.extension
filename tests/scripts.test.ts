@@ -1,5 +1,7 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "bun:test";
 import {
+	BRAND_ICONS,
 	GECKO_ID,
 	patchManifest,
 	SAFARI_POPUP_STYLE,
@@ -40,17 +42,17 @@ describe("patchManifest", () => {
 		expect(m.sidebar_action).toEqual({
 			default_panel: "sidepanel.html",
 			default_title: "__MSG_extensionName__",
-			default_icon: "i.png",
+			default_icon: BRAND_ICONS,
 		});
 		expect(m.browser_action).toEqual({
-			default_icon: "i.png",
+			default_icon: BRAND_ICONS,
 			default_title: "__MSG_extensionName__",
 		});
 	});
 
 	it("firefox: creates browser_action when missing", () => {
 		const m = patchManifest("firefox", base(), "2.0.0");
-		expect(m.browser_action).toEqual({ default_title: "__MSG_extensionName__" });
+		expect(m.browser_action).toEqual({ default_title: "__MSG_extensionName__", default_icon: BRAND_ICONS });
 	});
 
 	it("safari: uses the short name, drops side_panel and forces the popup", () => {
@@ -63,7 +65,7 @@ describe("patchManifest", () => {
 
 	it("firefox: adds the gecko id, min versions and data collection declaration", () => {
 		const m = patchManifest("firefox", base(), "2.0.0");
-		expect(GECKO_ID).toBe("nestfeed@nestfeed.app");
+		expect(GECKO_ID).toBe("{f9477bdb-fc93-412a-a864-5e8667e1d8cd}");
 		expect(m.browser_specific_settings.gecko).toEqual({
 			id: GECKO_ID,
 			strict_min_version: "140.0",
@@ -82,6 +84,17 @@ describe("patchManifest", () => {
 		);
 		expect(m.browser_specific_settings.gecko.update_url).toBe("u");
 		expect(m.browser_specific_settings.gecko.id).toBe(GECKO_ID);
+	});
+
+	it("firefox: ships the Nestfeed brand icons everywhere", () => {
+		const m = patchManifest("firefox", base(), "2.0.0");
+		expect(m.icons).toEqual(BRAND_ICONS);
+		expect(m.browser_action.default_icon).toEqual(BRAND_ICONS);
+		expect(m.sidebar_action.default_icon).toEqual(BRAND_ICONS);
+		for (const path of Object.values(BRAND_ICONS)) {
+			const size = path.match(/(\d+)\.png$/)![1];
+			expect(existsSync(`assets/brand/nestfeed/icon${size}.png`)).toBe(true);
+		}
 	});
 
 	it("firefox: drops keys and permissions Firefox doesn't implement", () => {
