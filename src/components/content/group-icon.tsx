@@ -1,14 +1,15 @@
-import { useState } from "react"
+import { useEffect, useRef } from "react"
 
 import { cn } from "@/lib/utils"
 
+import { loadIconElement } from "./lib/icon-svg"
 import { getIconUrl } from "./lib/icons"
 
 /**
- * Renders a group's Iconify icon as an <img>. Custom elements (iconify-icon)
- * are unavailable in content scripts, and the Iconify API's `color` parameter
- * keeps monochrome icons legible in dark mode. Falls back to the default
- * folder icon when the icon name is unknown.
+ * Renders a group's Iconify icon as inline SVG. YouTube's CSP blocks
+ * third-party <img> sources, so the SVG is fetched by the background and
+ * inserted (sanitized) into the shadow DOM. Iconify's `color` parameter keeps
+ * monochrome icons legible in dark mode. Falls back to the default folder icon.
  */
 export function GroupIcon({
   icon,
@@ -19,18 +20,28 @@ export function GroupIcon({
   color?: string
   className?: string
 }) {
-  const [failed, setFailed] = useState(false)
+  const ref = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    const host = ref.current
+    if (!host) return
+    ;(async () => {
+      const svg =
+        (await loadIconElement(getIconUrl(icon, color), host.ownerDocument)) ??
+        (await loadIconElement(getIconUrl(null, color), host.ownerDocument))
+      if (!cancelled) host.replaceChildren(...(svg ? [svg] : []))
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [icon, color])
 
   return (
-    <img
-      src={getIconUrl(failed ? null : icon, color)}
-      alt=""
+    <span
+      ref={ref}
       aria-hidden
-      draggable={false}
-      loading="lazy"
-      decoding="async"
-      onError={() => setFailed(true)}
-      className={cn("size-4 shrink-0 select-none", className)}
+      className={cn("inline-block size-4 shrink-0 select-none [&>svg]:block", className)}
     />
   )
 }

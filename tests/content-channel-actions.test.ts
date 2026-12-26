@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { setIconLoader } from "@/components/content/lib/icon-svg";
 import {
 	channelFromOembed,
 	channelFromPath,
@@ -231,12 +232,22 @@ describe("selectors", () => {
 describe("card controls", () => {
 	const music = { id: "g1", name: "Music", icon: "lucide:music" };
 
-	it("renders badges and hides them when not saved", () => {
+	it("renders badges and hides them when not saved", async () => {
+		const requested: string[] = [];
+		setIconLoader(async (url) => {
+			requested.push(url);
+			return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>';
+		});
 		const badge = createBadge(() => {});
 		renderBadge(badge, [music], false);
 		expect(badge.host.hidden).toBe(false);
 		expect(badge.button.textContent).toBe("Music");
-		expect(badge.button.querySelector("img")?.getAttribute("src")).toContain("lucide/music.svg");
+		// Inline SVG (YouTube's CSP blocks third-party <img> sources).
+		await new Promise((r) => setTimeout(r, 0));
+		expect(requested[0]).toContain("lucide/music.svg");
+		expect(badge.button.querySelector(".icon > svg")).toBeTruthy();
+		expect(badge.button.querySelector("img")).toBeNull();
+		setIconLoader(null);
 		renderBadge(badge, [], false);
 		expect(badge.host.hidden).toBe(true);
 	});

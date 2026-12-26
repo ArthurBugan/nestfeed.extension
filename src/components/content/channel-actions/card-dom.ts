@@ -4,6 +4,7 @@
  * element with its own shadow root (isolated from YouTube's CSS) sharing one
  * constructed stylesheet, instead of a React root per card.
  */
+import { loadIconElement } from "../lib/icon-svg"
 import { getIconUrl, iconColor } from "../lib/icons"
 import { badgeDescription, badgeLabel, type BadgeGroup } from "./channel-index"
 
@@ -81,7 +82,8 @@ button:focus-visible {
   color: var(--yt-sys-color-baseline--text-primary, var(--yt-spec-text-primary, #0f0f0f));
   background: var(--yt-sys-color-baseline--outline, var(--yt-spec-10-percent-layer, rgba(0, 0, 0, 0.1)));
 }
-.badge img { width: 13px; height: 13px; flex: none; }
+.badge .icon { width: 13px; height: 13px; flex: none; display: inline-block; }
+.badge .icon > svg { display: block; }
 .badge span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .add {
   display: grid;
@@ -235,16 +237,18 @@ export function renderBadge(control: CardControl, groups: BadgeGroup[], dark: bo
   if (control.button.dataset.signature === signature) return
   control.button.dataset.signature = signature
 
-  const img = document.createElement("img")
-  img.alt = ""
-  img.decoding = "async"
-  img.loading = "lazy"
-  img.draggable = false
-  img.src = iconUrl
-  img.addEventListener("error", () => (img.src = getIconUrl(null, iconColor(dark))), { once: true })
+  // Inline SVG via the background: YouTube's CSP blocks third-party <img> sources.
+  const iconBox = document.createElement("span")
+  iconBox.className = "icon"
+  iconBox.setAttribute("aria-hidden", "true")
+  void (async () => {
+    const svg =
+      (await loadIconElement(iconUrl)) ?? (await loadIconElement(getIconUrl(null, iconColor(dark))))
+    if (svg && control.button.dataset.signature === signature) iconBox.replaceChildren(svg)
+  })()
   const text = document.createElement("span")
   text.textContent = label
-  control.button.replaceChildren(img, text)
+  control.button.replaceChildren(iconBox, text)
   control.button.title = badgeDescription(groups)
   control.button.setAttribute("aria-label", `Nestfeed: ${badgeDescription(groups)}`)
 }
