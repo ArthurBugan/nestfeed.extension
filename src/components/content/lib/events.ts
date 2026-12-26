@@ -15,3 +15,31 @@ export function onGroupsChanged(listener: () => void) {
   document.addEventListener(GROUPS_CHANGED_EVENT, listener)
   return () => document.removeEventListener(GROUPS_CHANGED_EVENT, listener)
 }
+
+/**
+ * Opens the full-width "group feed" view (src/contents/GroupFeed.tsx) for a
+ * group. Dispatched by the sidebar and the feed filter bar; detail is
+ * `{ groupId: string }`.
+ */
+export const OPEN_GROUP_FEED_EVENT = "nestfeed:open-group-feed"
+
+export interface OpenGroupFeedDetail {
+  groupId: string
+}
+
+export function openGroupFeed(groupId: string) {
+  document.dispatchEvent(
+    new CustomEvent<OpenGroupFeedDetail>(OPEN_GROUP_FEED_EVENT, {
+      detail: { groupId }
+    })
+  )
+}
+
+export function onOpenGroupFeed(listener: (groupId: string) => void) {
+  const handler = (event: Event) => {
+    const groupId = (event as CustomEvent<Partial<OpenGroupFeedDetail>>).detail?.groupId
+    if (groupId) listener(String(groupId))
+  }
+  document.addEventListener(OPEN_GROUP_FEED_EVENT, handler)
+  return () => document.removeEventListener(OPEN_GROUP_FEED_EVENT, handler)
+}
