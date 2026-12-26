@@ -1,0 +1,467 @@
+@layer theme, base, components, utilities;
+
+@import "tailwindcss" source(none);
+
+@source "../";
+@source "../../hooks";
+
+/*
+ * Shared design system for every extension surface (side panel, options page
+ * and the YouTube content scripts). Tokens mirror the nestfeed.app website
+ * (groupify.dev/src/styles/app.css) so the extension reads as the same product.
+ *
+ * Fonts: Geist is loaded from JS (`import "@fontsource-variable/geist"`) by the
+ * extension pages only. It is deliberately NOT @imported here: this file is
+ * also injected as text into content-script shadow roots, where the relative
+ * woff2 URLs would resolve against youtube.com and 404. Content scripts fall
+ * back to the system UI font through --font-sans.
+ */
+
+/* Dark mode is class based (`.dark` / `.groupify` on an ancestor, normally
+   <html> or the content-script wrapper) instead of the OS media query, so a
+   surface can follow the host page's theme. */
+@custom-variant dark (&:where(.dark, .dark *, .groupify, .groupify *));
+
+html {
+	font-size: var(--base-font-size, 16px);
+	font-family: var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+	font-feature-settings: "ss01", "cv11";
+}
+
+/* Prevent iOS Safari from zooming into focused inputs (Safari popup). */
+@media (pointer: coarse) {
+	input[type="text"],
+	input[type="email"],
+	input[type="password"],
+	input[type="search"],
+	input[type="url"],
+	textarea,
+	select {
+		font-size: 16px;
+	}
+}
+
+.no-animations * {
+	@apply transition-none;
+	animation-duration: 0s !important;
+	animation-delay: 0s !important;
+	transition-duration: 0s !important;
+	transition-delay: 0s !important;
+}
+
+/*
+ * NestFeed design tokens.
+ * Warm neutral greys carry the interface; a single green is the only accent and
+ * is reserved for primary actions, focus and "active" states. No decorative
+ * gradients: depth comes from hairline borders and very soft shadows.
+ */
+:root {
+	--background: oklch(0.985 0.002 95);
+	--foreground: oklch(0.21 0.006 95);
+
+	--card: oklch(1 0 0);
+	--card-foreground: oklch(0.21 0.006 95);
+
+	--popover: oklch(1 0 0);
+	--popover-foreground: oklch(0.21 0.006 95);
+
+	--primary: oklch(0.5 0.12 158);
+	--primary-foreground: oklch(0.99 0.003 158);
+
+	--secondary: oklch(0.955 0.003 95);
+	--secondary-foreground: oklch(0.24 0.006 95);
+
+	--muted: oklch(0.962 0.003 95);
+	--muted-foreground: oklch(0.5 0.008 95);
+
+	--accent: oklch(0.948 0.004 95);
+	--accent-foreground: oklch(0.21 0.006 95);
+
+	--destructive: oklch(0.56 0.2 27);
+	--destructive-foreground: oklch(0.99 0 0);
+
+	--success: oklch(0.55 0.13 158);
+	--warning: oklch(0.7 0.15 70);
+
+	--border: oklch(0.915 0.004 95);
+	--input: oklch(0.89 0.005 95);
+	--ring: oklch(0.6 0.13 158);
+
+	/* Charts: one green ramp plus neutrals, so series read as a family */
+	--chart-1: oklch(0.52 0.12 158);
+	--chart-2: oklch(0.68 0.12 165);
+	--chart-3: oklch(0.42 0.08 170);
+	--chart-4: oklch(0.78 0.08 150);
+	--chart-5: oklch(0.6 0.01 95);
+
+	/* Sidebar */
+	--sidebar: oklch(0.975 0.002 95);
+	--sidebar-foreground: oklch(0.3 0.006 95);
+	--sidebar-primary: oklch(0.5 0.12 158);
+	--sidebar-primary-foreground: oklch(0.99 0.003 158);
+	--sidebar-accent: oklch(0.94 0.004 95);
+	--sidebar-accent-foreground: oklch(0.18 0.006 95);
+	--sidebar-border: oklch(0.92 0.004 95);
+	--sidebar-ring: oklch(0.6 0.13 158);
+
+	/* Typography */
+	--font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+	--font-serif: ui-serif, Georgia, serif;
+	--font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", monospace;
+
+	/* Spacing & Sizing */
+	--radius: 0.5rem;
+
+	/* Shadows: barely there, they only separate layers */
+	--shadow-2xs: 0 1px 0 0 oklch(0.2 0.01 95 / 0.03);
+	--shadow-xs: 0 1px 2px 0 oklch(0.2 0.01 95 / 0.05);
+	--shadow-sm: 0 1px 2px 0 oklch(0.2 0.01 95 / 0.05), 0 1px 3px 0 oklch(0.2 0.01 95 / 0.04);
+	--shadow: 0 2px 4px -1px oklch(0.2 0.01 95 / 0.06), 0 1px 2px -1px oklch(0.2 0.01 95 / 0.05);
+	--shadow-md: 0 4px 12px -2px oklch(0.2 0.01 95 / 0.08), 0 2px 4px -2px oklch(0.2 0.01 95 / 0.05);
+	--shadow-lg: 0 12px 24px -6px oklch(0.2 0.01 95 / 0.1), 0 4px 8px -4px oklch(0.2 0.01 95 / 0.06);
+	--shadow-xl: 0 24px 48px -12px oklch(0.2 0.01 95 / 0.14);
+	--shadow-2xl: 0 32px 64px -16px oklch(0.2 0.01 95 / 0.2);
+}
+
+.dark {
+	--background: oklch(0.155 0.003 95);
+	--foreground: oklch(0.95 0.003 95);
+
+	--card: oklch(0.185 0.003 95);
+	--card-foreground: oklch(0.95 0.003 95);
+
+	--popover: oklch(0.2 0.004 95);
+	--popover-foreground: oklch(0.95 0.003 95);
+
+	--primary: oklch(0.74 0.14 158);
+	--primary-foreground: oklch(0.18 0.03 158);
+
+	--secondary: oklch(0.235 0.004 95);
+	--secondary-foreground: oklch(0.93 0.003 95);
+
+	--muted: oklch(0.225 0.004 95);
+	--muted-foreground: oklch(0.68 0.006 95);
+
+	--accent: oklch(0.25 0.004 95);
+	--accent-foreground: oklch(0.96 0.003 95);
+
+	--destructive: oklch(0.65 0.19 25);
+	--destructive-foreground: oklch(0.99 0 0);
+
+	--success: oklch(0.74 0.14 158);
+	--warning: oklch(0.8 0.14 75);
+
+	--border: oklch(0.26 0.004 95);
+	--input: oklch(0.3 0.005 95);
+	--ring: oklch(0.74 0.14 158);
+
+	--chart-1: oklch(0.74 0.14 158);
+	--chart-2: oklch(0.62 0.11 165);
+	--chart-3: oklch(0.85 0.08 150);
+	--chart-4: oklch(0.5 0.08 170);
+	--chart-5: oklch(0.6 0.01 95);
+
+	--sidebar: oklch(0.14 0.003 95);
+	--sidebar-foreground: oklch(0.8 0.004 95);
+	--sidebar-primary: oklch(0.74 0.14 158);
+	--sidebar-primary-foreground: oklch(0.18 0.03 158);
+	--sidebar-accent: oklch(0.215 0.004 95);
+	--sidebar-accent-foreground: oklch(0.97 0.003 95);
+	--sidebar-border: oklch(0.23 0.004 95);
+	--sidebar-ring: oklch(0.74 0.14 158);
+
+	--shadow-2xs: 0 1px 0 0 oklch(0 0 0 / 0.2);
+	--shadow-xs: 0 1px 2px 0 oklch(0 0 0 / 0.3);
+	--shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.3), 0 1px 3px 0 oklch(0 0 0 / 0.2);
+	--shadow: 0 2px 4px -1px oklch(0 0 0 / 0.35), 0 1px 2px -1px oklch(0 0 0 / 0.3);
+	--shadow-md: 0 4px 12px -2px oklch(0 0 0 / 0.4), 0 2px 4px -2px oklch(0 0 0 / 0.3);
+	--shadow-lg: 0 12px 24px -6px oklch(0 0 0 / 0.5), 0 4px 8px -4px oklch(0 0 0 / 0.35);
+	--shadow-xl: 0 24px 48px -12px oklch(0 0 0 / 0.6);
+	--shadow-2xl: 0 32px 64px -16px oklch(0 0 0 / 0.7);
+}
+
+/* "Ember": warm dark variant. The class name stays `groupify` because it is the
+   value persisted in users' theme preference. */
+.groupify {
+	--background: oklch(0.16 0.008 50);
+	--foreground: oklch(0.95 0.008 70);
+
+	--card: oklch(0.195 0.01 50);
+	--card-foreground: oklch(0.95 0.008 70);
+
+	--popover: oklch(0.21 0.01 50);
+	--popover-foreground: oklch(0.95 0.008 70);
+
+	--primary: oklch(0.75 0.15 60);
+	--primary-foreground: oklch(0.2 0.04 50);
+
+	--secondary: oklch(0.245 0.01 50);
+	--secondary-foreground: oklch(0.93 0.008 70);
+
+	--muted: oklch(0.235 0.01 50);
+	--muted-foreground: oklch(0.7 0.012 70);
+
+	--accent: oklch(0.26 0.012 50);
+	--accent-foreground: oklch(0.96 0.008 70);
+
+	--destructive: oklch(0.65 0.19 25);
+	--destructive-foreground: oklch(0.99 0 0);
+
+	--success: oklch(0.74 0.14 158);
+	--warning: oklch(0.8 0.14 75);
+
+	--border: oklch(0.28 0.012 50);
+	--input: oklch(0.32 0.012 50);
+	--ring: oklch(0.75 0.15 60);
+
+	--chart-1: oklch(0.75 0.15 60);
+	--chart-2: oklch(0.65 0.13 40);
+	--chart-3: oklch(0.85 0.1 80);
+	--chart-4: oklch(0.55 0.1 30);
+	--chart-5: oklch(0.6 0.01 70);
+
+	--sidebar: oklch(0.145 0.008 50);
+	--sidebar-foreground: oklch(0.82 0.008 70);
+	--sidebar-primary: oklch(0.75 0.15 60);
+	--sidebar-primary-foreground: oklch(0.2 0.04 50);
+	--sidebar-accent: oklch(0.225 0.01 50);
+	--sidebar-accent-foreground: oklch(0.97 0.008 70);
+	--sidebar-border: oklch(0.24 0.01 50);
+	--sidebar-ring: oklch(0.75 0.15 60);
+
+	--shadow-2xs: 0 1px 0 0 oklch(0 0 0 / 0.2);
+	--shadow-xs: 0 1px 2px 0 oklch(0 0 0 / 0.3);
+	--shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.3), 0 1px 3px 0 oklch(0 0 0 / 0.2);
+	--shadow: 0 2px 4px -1px oklch(0 0 0 / 0.35), 0 1px 2px -1px oklch(0 0 0 / 0.3);
+	--shadow-md: 0 4px 12px -2px oklch(0 0 0 / 0.4), 0 2px 4px -2px oklch(0 0 0 / 0.3);
+	--shadow-lg: 0 12px 24px -6px oklch(0 0 0 / 0.5), 0 4px 8px -4px oklch(0 0 0 / 0.35);
+	--shadow-xl: 0 24px 48px -12px oklch(0 0 0 / 0.6);
+	--shadow-2xl: 0 32px 64px -16px oklch(0 0 0 / 0.7);
+}
+
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-success: var(--success);
+	--color-warning: var(--warning);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+
+	--color-chart-1: var(--chart-1);
+	--color-chart-2: var(--chart-2);
+	--color-chart-3: var(--chart-3);
+	--color-chart-4: var(--chart-4);
+	--color-chart-5: var(--chart-5);
+
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-ring: var(--sidebar-ring);
+
+	--font-sans: var(--font-sans);
+	--font-mono: var(--font-mono);
+	--font-serif: var(--font-serif);
+
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+
+	--shadow-2xs: var(--shadow-2xs);
+	--shadow-xs: var(--shadow-xs);
+	--shadow-sm: var(--shadow-sm);
+	--shadow: var(--shadow);
+	--shadow-md: var(--shadow-md);
+	--shadow-lg: var(--shadow-lg);
+	--shadow-xl: var(--shadow-xl);
+	--shadow-2xl: var(--shadow-2xl);
+
+	--animate-accordion-down: accordion-down 0.2s ease-out;
+	--animate-accordion-up: accordion-up 0.2s ease-out;
+	--animate-collapsible-down: collapsible-down 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+	--animate-collapsible-up: collapsible-up 0.14s ease-in;
+
+	@keyframes accordion-down {
+		from {
+			height: 0;
+		}
+		to {
+			height: var(--radix-accordion-content-height);
+		}
+	}
+
+	@keyframes accordion-up {
+		from {
+			height: var(--radix-accordion-content-height);
+		}
+		to {
+			height: 0;
+		}
+	}
+
+	@keyframes collapsible-down {
+		from {
+			height: 0;
+			opacity: 0;
+		}
+		to {
+			height: var(--radix-collapsible-content-height);
+			opacity: 1;
+		}
+	}
+
+	@keyframes collapsible-up {
+		from {
+			height: var(--radix-collapsible-content-height);
+			opacity: 1;
+		}
+		to {
+			height: 0;
+			opacity: 0;
+		}
+	}
+}
+
+/*
+ * Minimal enter/exit animation utilities, API-compatible with
+ * tailwindcss-animate / tw-animate-css (animate-in, fade-in-0, zoom-in-95,
+ * slide-in-from-top-2, ...). Used by the Radix based primitives.
+ */
+@keyframes nf-enter {
+	from {
+		opacity: var(--tw-enter-opacity, 1);
+		transform: translate3d(var(--tw-enter-translate-x, 0), var(--tw-enter-translate-y, 0), 0)
+			scale3d(var(--tw-enter-scale, 1), var(--tw-enter-scale, 1), var(--tw-enter-scale, 1));
+	}
+}
+
+@keyframes nf-exit {
+	to {
+		opacity: var(--tw-exit-opacity, 1);
+		transform: translate3d(var(--tw-exit-translate-x, 0), var(--tw-exit-translate-y, 0), 0)
+			scale3d(var(--tw-exit-scale, 1), var(--tw-exit-scale, 1), var(--tw-exit-scale, 1));
+	}
+}
+
+@utility animate-in {
+	animation: nf-enter 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@utility animate-out {
+	animation: nf-exit 120ms ease-in forwards;
+}
+
+@utility fade-in-* {
+	--tw-enter-opacity: calc(--value(integer) / 100);
+}
+
+@utility fade-out-* {
+	--tw-exit-opacity: calc(--value(integer) / 100);
+}
+
+@utility zoom-in-* {
+	--tw-enter-scale: calc(--value(integer) / 100);
+}
+
+@utility zoom-out-* {
+	--tw-exit-scale: calc(--value(integer) / 100);
+}
+
+@utility slide-in-from-top-* {
+	--tw-enter-translate-y: calc(--value(integer) * var(--spacing) * -1);
+}
+
+@utility slide-in-from-bottom-* {
+	--tw-enter-translate-y: calc(--value(integer) * var(--spacing));
+}
+
+@utility slide-in-from-left-* {
+	--tw-enter-translate-x: calc(--value(integer) * var(--spacing) * -1);
+}
+
+@utility slide-in-from-right-* {
+	--tw-enter-translate-x: calc(--value(integer) * var(--spacing));
+}
+
+@utility slide-out-to-top-* {
+	--tw-exit-translate-y: calc(--value(integer) * var(--spacing) * -1);
+}
+
+@utility slide-out-to-bottom-* {
+	--tw-exit-translate-y: calc(--value(integer) * var(--spacing));
+}
+
+@layer base {
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	* {
+		@apply border-border outline-ring/50;
+	}
+
+	*::selection {
+		background: color-mix(in oklab, var(--color-primary) 24%, transparent);
+		color: var(--color-foreground);
+	}
+
+	body {
+		@apply bg-background text-foreground;
+	}
+
+	:focus-visible {
+		outline-offset: 2px;
+	}
+}
+
+/* Tabular numbers for counters */
+.tabular {
+	font-variant-numeric: tabular-nums;
+}
+
+/* Quiet dotted canvas (empty states, brand areas) */
+.bg-dots {
+	background-image: radial-gradient(circle at 1px 1px, var(--color-border) 1px, transparent 0);
+	background-size: 18px 18px;
+}
+
+/* Thin, theme aware native scrollbars for scroll containers */
+.scrollbar-thin {
+	scrollbar-width: thin;
+	scrollbar-color: var(--color-border) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*:not(.animate-spin),
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

@@ -1,92 +1,103 @@
 {
   "name": "youtube-channels-manager",
   "displayName": "Nestfeed Youtube Organize",
-  "version": "1.8.0",
+  "version": "2.0.0",
   "description": "Organize your youtube channels into groups and lists. Access them from Crunchyroll and Youtube the sidebar",
   "author": "arthurbugan",
   "scripts": {
-    "dev": "plasmo dev --verbose",
-    "dev:firefox": "plasmo dev --target=firefox-mv2 --verbose",
-    "build": "plasmo build",
-    "build:chrome": "plasmo build && node -e \"const fs=require('fs');const m=JSON.parse(fs.readFileSync('build/chrome-mv3-prod/manifest.json'));delete m.action.default_popup;m.name='Nestfeed Youtube Organize';m.version='1.4.0';fs.writeFileSync('build/chrome-mv3-prod/manifest.json',JSON.stringify(m,null,2))\"",
-    "build:firefox": "plasmo build --target=firefox-mv2 && node -e \"const fs=require('fs');const m=JSON.parse(fs.readFileSync('build/firefox-mv2-prod/manifest.json'));m.sidebar_action={default_panel:'sidepanel.html'};m.browser_action.default_title='Nestfeed Youtube Organize';delete m.browser_action.default_popup;m.name='Nestfeed Youtube Organize';m.version='1.4.0';fs.writeFileSync('build/firefox-mv2-prod/manifest.json',JSON.stringify(m,null,2))\"",
-    "build:ios": "plasmo build --target=safari-mv3 && node -e \"const fs=require('fs');const m=JSON.parse(fs.readFileSync('build/safari-mv3-prod/manifest.json'));delete m.side_panel;m.action.default_popup='popup.html';m.name='Nestfeed YT Organize';m.version='1.4.0';fs.writeFileSync('build/safari-mv3-prod/manifest.json',JSON.stringify(m,null,2));fs.copyFileSync('build/safari-mv3-prod/sidepanel.html','build/safari-mv3-prod/popup.html')\" && node scripts/update-xcode.js",
-    "copy-assets": "node scripts/copy-assets.js",
-    "package": "plasmo package"
-  },
-  "browser": {
-    "node:module": false
+    "dev": "bun scripts/dev.ts",
+    "dev:firefox": "bun scripts/dev.ts --target=firefox-mv2",
+    "build": "bun run css && plasmo build --hoist",
+    "build:chrome": "bun run css && plasmo build --hoist && bun scripts/patch-manifest.ts chrome",
+    "build:firefox": "bun run css && plasmo build --hoist --target=firefox-mv2 && bun scripts/patch-manifest.ts firefox",
+    "build:ios": "bun run css && plasmo build --hoist --target=safari-mv3 && bun scripts/patch-manifest.ts safari && bun scripts/update-xcode.ts",
+    "release:chrome": "bun scripts/release-chrome.ts",
+    "release:firefox": "bun scripts/release-firefox.ts",
+    "copy-assets": "bun scripts/copy-assets.ts",
+    "package": "plasmo package",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "test:coverage": "bun test --coverage",
+    "typecheck": "bun run css && tsc --noEmit",
+    "format": "prettier --write .",
+    "css": "bun scripts/css.ts"
   },
   "dependencies": {
-    "@hookform/resolvers": "5.2.2",
-    "@iconify-icon/react": "^3.0.1",
+    "@fontsource-variable/geist": "^6.0.0",
+    "@hookform/resolvers": "7.0.29",
+    "@iconify-icon/react": "^3.0.6",
     "@plasmohq/messaging": "0.7.2",
     "@plasmohq/storage": "1.15.0",
-    "@radix-ui/react-accordion": "^1.1.2",
-    "@radix-ui/react-avatar": "^1.1.10",
-    "@radix-ui/react-collapsible": "^1.0.3",
-    "@radix-ui/react-dialog": "^1.0.4",
-    "@radix-ui/react-dropdown-menu": "^2.0.5",
-    "@radix-ui/react-label": "^2.1.7",
-    "@radix-ui/react-popover": "^1.0.6",
-    "@radix-ui/react-scroll-area": "^1.2.10",
-    "@radix-ui/react-select": "^1.2.2",
-    "@radix-ui/react-separator": "^1.1.8",
-    "@radix-ui/react-slot": "^1.0.2",
-    "@radix-ui/react-tabs": "^1.1.13",
-    "@radix-ui/react-toast": "^1.1.4",
-    "@radix-ui/react-tooltip": "^1.0.6",
-    "@tailwindcss/postcss": "^4.1.14",
-    "@tanstack/react-query": "5.90.2",
-    "@tanstack/react-query-devtools": "5.90.2",
-    "@tanstack/react-table": "^8.9.1",
-    "@thedutchcoder/postcss-rem-to-px": "^0.0.2",
+    "@radix-ui/react-avatar": "^1.3.6",
+    "@radix-ui/react-collapsible": "^1.2.7",
+    "@radix-ui/react-dialog": "^1.3.7",
+    "@radix-ui/react-dropdown-menu": "^2.3.2",
+    "@radix-ui/react-label": "^2.1.22",
+    "@radix-ui/react-popover": "^1.5.0",
+    "@radix-ui/react-scroll-area": "^1.4.6",
+    "@radix-ui/react-separator": "^1.2.5",
+    "@radix-ui/react-slot": "^1.5.5",
+    "@radix-ui/react-tabs": "^1.2.7",
+    "@radix-ui/react-toast": "^1.3.7",
+    "@radix-ui/react-tooltip": "^1.5.2",
+    "@tanstack/react-query": "5.108.10",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
-    "cmdk": "1.1.1",
-    "jiti": "^2.6.1",
-    "lucide-react": "0.546.0",
+    "lucide-react": "1.96.0",
     "plasmo": "0.90.5",
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
-    "react-hook-form": "7.65.0",
-    "react-icons": "5.5.0",
-    "react-virtuoso": "^4.3.8",
-    "sonner": "^2.0.7",
-    "tailwind-merge": "3.3.1",
-    "tailwindcss-animate": "^1.0.5",
-    "uuid": "13.0.0",
-    "zod": "4.1.12",
-    "zustand": "5.0.8"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.94.0",
+    "sonner": "^2.0.8",
+    "tailwind-merge": "3.7.3",
+    "zod": "4.6.7",
+    "zustand": "5.1.1"
   },
   "devDependencies": {
+    "@happy-dom/global-registrator": "^21.0.4",
     "@plasmohq/bms": "2.6.1",
     "@plasmohq/prettier-plugin-sort-imports": "4.0.1",
-    "@types/chrome": "0.1.24",
-    "@types/node": "24.8.1",
-    "@types/react": "19.2.2",
-    "@types/react-dom": "19.2.2",
-    "autoprefixer": "^10.4.14",
-    "postcss": "^8.5.6",
-    "prettier": "3.6.2",
-    "tailwindcss": "^4.1.14",
-    "typescript": "5.0.3"
+    "@tailwindcss/cli": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@thedutchcoder/postcss-rem-to-px": "^0.0.2",
+    "@types/bun": "^1.5.0",
+    "@types/chrome": "0.3.10",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "happy-dom": "^21.0.4",
+    "postcss": "^8.5.35",
+    "prettier": "3.10.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "7.1.2",
+    "web-ext": "^10.10.0"
   },
   "manifest": {
+    "name": "__MSG_extensionName__",
+    "description": "__MSG_extensionDescription__",
+    "default_locale": "en",
     "host_permissions": [
       "https://youtube.com/*",
       "https://www.youtube.com/*",
       "https://nestfeed.app/*",
       "https://coolify.nestfeed.app/*",
-      "https://api.nestfeed.app/*",
-      "https://www.crunchyroll.com/*",
-      "https://www.tiktok.com/*"
+      "https://api.nestfeed.app/*"
     ],
     "permissions": [
       "storage",
-      "activeTab",
-      "cookies"
+      "activeTab"
     ],
+    "commands": {
+      "open-command-palette": {
+        "suggested_key": {
+          "default": "Alt+G",
+          "mac": "Alt+G"
+        },
+        "description": "__MSG_commandOpenPalette__"
+      }
+    },
     "externally_connectable": {
       "matches": [
         "*://*.iconify.design/*",
@@ -111,5 +122,13 @@
       }
     ]
   },
-  "packageManager": "pnpm@10.33.2+sha512.a90faf6feeab71ad6c6e57f94e0fe1a12f5dcc22cd754db40ae9593eb6a3e0b6b12e3540218bb37ae083404b1f2ce6db2a4121e979829b4aff94b99f49da1cf8"
+  "trustedDependencies": [
+    "@parcel/watcher",
+    "@swc/core",
+    "esbuild",
+    "lmdb",
+    "msgpackr-extract",
+    "sharp"
+  ],
+  "packageManager": "bun@1.5.0"
 }

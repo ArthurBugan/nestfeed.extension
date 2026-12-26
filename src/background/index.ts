@@ -1,22 +1,19 @@
-declare const browser: any
+import { setupToolbarAction } from "@/lib/browser-compat"
 
-if (typeof chrome !== "undefined" && chrome.sidePanel) {
-  chrome.sidePanel
-    .setPanelBehavior({ openPanelOnActionClick: true })
-    .catch((error) => console.error(error))
-}
+import { setupCommandPalette } from "./command-palette"
+import { registerIconHandler } from "./icons"
+import { registerSnapshotHandler } from "./snapshot"
 
-if (typeof browser !== "undefined") {
-  if (browser.sidebarAction) {
-    browser.sidebarAction
-      .setPanel({ panel: "sidepanel.html" })
-      .catch((e: any) => console.error(e))
-  }
-  if (browser.browserAction) {
-    browser.browserAction.onClicked.addListener(() => {
-      if (browser.sidebarAction) {
-        browser.sidebarAction.open()
-      }
-    })
-  }
-}
+export {}
+
+// Owns the user + groups snapshot shared by content scripts and the panel.
+registerSnapshotHandler()
+
+// Group icons for content scripts (YouTube's CSP blocks third-party images).
+registerIconHandler()
+
+// Chrome side panel / Firefox sidebar / Safari popup: see browser-compat.
+setupToolbarAction()
+
+// Command palette shortcut (Alt+G, rebindable) → active tab.
+setupCommandPalette()

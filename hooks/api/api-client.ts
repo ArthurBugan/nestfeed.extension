@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { t } from "@/lib/i18n";
 
 type ApiResponse<T> = {
 	data: T;
@@ -26,29 +27,33 @@ class ApiClient {
 		endpoint: string,
 		options: RequestInit = {},
 	): Promise<T> {
-		const url = `${this.baseURL}${endpoint}`;
+		const path = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
+		const url = `${this.baseURL.replace(/\/+$/, "")}${path}`;
+
+		const headers: Record<string, string> = {
+			...this.defaultHeaders,
+			...(options.headers as Record<string, string>),
+		};
+		// Let the browser set multipart Content-Type (with its boundary).
+		if (options.body instanceof FormData) delete headers["Content-Type"];
 
 		const config: RequestInit = {
 			...options,
 			credentials: "include",
-			headers: {
-				...this.defaultHeaders,
-				...options.headers,
-			},
+			headers,
 		};
 
 		try {
 				const response = await fetch(url, config);
 
 				if (!response.ok) {
-					if (response.status === 401) {
-						toast.error("Session expired. Please log in again.");
-						setTimeout(() => {
-							throw new Error("Unauthorized"); // Stop further processing
-						}, 3000)
+					// Only a request that carried a token means a session expired;
+					// anonymous 401s (e.g. the signed-out /me check) are expected.
+					if (response.status === 401 && headers.Authorization) {
+						toast.error(t("apiSessionExpired"));
 					}
 					const errorData = await response.json().catch(() => ({
-						message: "An error occurred",
+						message: t("apiGenericError"),
 					}));
 
 					const apiError: ApiError = {
@@ -66,7 +71,7 @@ class ApiClient {
 				if (error instanceof TypeError) {
 					// Network error
 					throw {
-						message: "Network error. Please check your connection.",
+						message: t("apiNetworkError"),
 						status: 0,
 					} as ApiError;
 				}
@@ -79,16 +84,17 @@ class ApiClient {
 			endpoint: string,
 			params?: Record<string, string | number | boolean | undefined>,
 		): Promise<T> {
-		const url = new URL(endpoint, this.baseURL);
+		const search = new URLSearchParams();
 		if (params) {
 			Object.entries(params).forEach(([key, value]) => {
 				if (value !== undefined) {
-					url.searchParams.append(key, value.toString());
+					search.append(key, value.toString());
 				}
 			});
 		}
+		const query = search.toString();
 
-		return this.request<T>(url.pathname + url.search);
+		return this.request<T>(query ? `${endpoint}?${query}` : endpoint);
 	}
 
 	// POST request
@@ -102,9 +108,6 @@ class ApiClient {
 	async postFormData<T>(endpoint: string, data?: FormData): Promise<T> {
 		return this.request<T>(endpoint, {
 			method: "POST",
-			headers: {
-				"Content-Type": "multipart/form-data",
-			},
 			body: data,
 		});
 	}

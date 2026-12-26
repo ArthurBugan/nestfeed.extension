@@ -1,32 +1,47 @@
-name: "Submit to Web Store"
+name: Submit to Web Store
+
 on:
   workflow_dispatch:
 
 jobs:
-  build:
+  submit:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PLASMO_PUBLIC_GROUPIFY_URL: ${{ vars.PLASMO_PUBLIC_GROUPIFY_URL }}
+      CRX_ID: ${{ secrets.CRX_ID }}
+      CRX_KEY: ${{ secrets.CRX_KEY }}
     steps:
-      - uses: actions/checkout@v3
-      - name: Cache pnpm modules
-        uses: actions/cache@v3
+      - name: Require production API URL
+        run: |
+          if [ -z "$PLASMO_PUBLIC_GROUPIFY_URL" ]; then
+            echo "::error::Set the PLASMO_PUBLIC_GROUPIFY_URL repository variable"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
         with:
-          path: ~/.pnpm-store
-          key: ${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-
-      - uses: pnpm/action-setup@latest
+          bun-version-file: package.json
+
+      - uses: actions/cache@v6
         with:
-          version: 7.0
-          run_install: true
-      - name: Use Node.js 16.x
-        uses: actions/setup-node@v3.6.0
-        with:
-          node-version: 16.x
-          cache: "pnpm"
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+
+      - run: bun install --frozen-lockfile
+
+      - name: Test
+        run: bun test
+
       - name: Build the extension
-        run: pnpm build
+        run: bun run build:chrome
+
       - name: Package the extension into a zip artifact
-        run: pnpm package
+        run: bun run package
+
       - name: Browser Platform Publish
         uses: PlasmoHQ/bpp@v3
         with:

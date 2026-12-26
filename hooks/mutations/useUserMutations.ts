@@ -46,7 +46,6 @@ export const useUpdateProfileMutation = () => {
 		},
 		onError: (error) => {
 			console.error("Profile update failed:", error);
-			throw error;
 		},
 	});
 };
@@ -60,7 +59,6 @@ export const useDeleteAccountMutation = () => {
 		},
 		onError: (error) => {
 			console.error("Account deletion failed:", error);
-			throw error;
 		},
 	});
 };
@@ -70,16 +68,14 @@ const logout = async (): Promise<{ message: string }> => {
 	return response.data;
 };
 
-export const useLogoutMutation = () => {
-	const navigate = useNavigate();
+export const useLogoutMutation = (onLoggedOut?: () => void) => {
 	return useMutation({
 		mutationFn: () => logout(),
 		onSuccess: () => {
-			navigate({ to: "/" });
+			onLoggedOut?.();
 		},
 		onError: (error) => {
 			console.error("Logout failed:", error);
-			throw error;
 		},
 	});
 };

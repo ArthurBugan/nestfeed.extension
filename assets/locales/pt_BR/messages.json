@@ -1,0 +1,1462 @@
+{
+  "apiSessionExpired": {
+    "message": "Sessão expirada. Entre novamente."
+  },
+  "apiGenericError": {
+    "message": "Ocorreu um erro"
+  },
+  "apiNetworkError": {
+    "message": "Erro de rede. Verifique sua conexão."
+  },
+  "cardsAddToNestfeedGroup": {
+    "message": "Adicionar canal a um grupo do Nestfeed"
+  },
+  "cardsInGroups": {
+    "message": "Em $GROUPS$. Editar grupos do Nestfeed",
+    "placeholders": {
+      "groups": {
+        "content": "$1",
+        "example": "Music, Science"
+      }
+    }
+  },
+  "cardsBadgeLabel": {
+    "message": "Nestfeed: $DESCRIPTION$",
+    "placeholders": {
+      "description": {
+        "content": "$1",
+        "example": "In Music. Edit Nestfeed groups"
+      }
+    }
+  },
+  "cardsAddToGroups": {
+    "message": "Adicionar canal a grupos"
+  },
+  "locale": {
+    "message": "pt-BR"
+  },
+  "extensionName": {
+    "message": "Nestfeed – Organizador de canais para YouTube™"
+  },
+  "extensionShortName": {
+    "message": "Nestfeed – Organizar Canais"
+  },
+  "extensionDescription": {
+    "message": "Organize suas inscrições do YouTube em grupos e pastas. Feed por grupo, vídeos novos na barra lateral e \"Adicionar ao grupo\"."
+  },
+  "commandOpenPalette": {
+    "message": "Abrir a paleta de comandos do Nestfeed no YouTube"
+  },
+  "commonUndo": {
+    "message": "Desfazer"
+  },
+  "commonRetry": {
+    "message": "Tentar de novo"
+  },
+  "commonTryAgain": {
+    "message": "Tentar novamente"
+  },
+  "commonCancel": {
+    "message": "Cancelar"
+  },
+  "commonClose": {
+    "message": "Fechar"
+  },
+  "commonPleaseTryAgain": {
+    "message": "Tente novamente."
+  },
+  "commonCheckConnection": {
+    "message": "Verifique sua conexão e tente novamente."
+  },
+  "commonClearSearch": {
+    "message": "Limpar busca"
+  },
+  "commonLoading": {
+    "message": "Carregando"
+  },
+  "commonLoadingGroups": {
+    "message": "Carregando grupos"
+  },
+  "commonLoadingChannels": {
+    "message": "Carregando canais"
+  },
+  "commonGroupsLoadError": {
+    "message": "Não foi possível carregar seus grupos"
+  },
+  "commonChannelsLoadError": {
+    "message": "Não foi possível carregar os canais"
+  },
+  "commonNoGroupsYet": {
+    "message": "Nenhum grupo ainda"
+  },
+  "commonNoChannelsYet": {
+    "message": "Nenhum canal ainda"
+  },
+  "commonGroups": {
+    "message": "Grupos"
+  },
+  "commonChannels": {
+    "message": "Canais"
+  },
+  "commonGroup": {
+    "message": "Grupo"
+  },
+  "commonSignIn": {
+    "message": "Entrar"
+  },
+  "commonSignInToNestfeed": {
+    "message": "Entre no Nestfeed"
+  },
+  "commonCreateGroup": {
+    "message": "Criar grupo"
+  },
+  "commonManageGroups": {
+    "message": "Gerenciar grupos"
+  },
+  "commonAddToGroup": {
+    "message": "Adicionar ao grupo"
+  },
+  "commonSaveToGroup": {
+    "message": "Salvar no grupo"
+  },
+  "commonSaving": {
+    "message": "Salvando…"
+  },
+  "commonAdding": {
+    "message": "Adicionando…"
+  },
+  "commonTopLevel": {
+    "message": "Nível principal"
+  },
+  "commonMoveUp": {
+    "message": "Mover para cima"
+  },
+  "commonMoveDown": {
+    "message": "Mover para baixo"
+  },
+  "commonMoveInto": {
+    "message": "Mover para dentro de…"
+  },
+  "commonMoveTo": {
+    "message": "Mover para…"
+  },
+  "commonCopyTo": {
+    "message": "Copiar para…"
+  },
+  "commonOpensInNewTab": {
+    "message": "Abre em uma nova aba"
+  },
+  "channelsCount_one": {
+    "message": "$COUNT$ canal",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "channelsCount_other": {
+    "message": "$COUNT$ canais",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "groupsCount_one": {
+    "message": "$COUNT$ grupo",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "groupsCount_other": {
+    "message": "$COUNT$ grupos",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "dndMovedGroup": {
+    "message": "“$GROUP$” movido",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "dndMovedGroupInto": {
+    "message": "“$GROUP$” movido para dentro de “$PARENT$”",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Jazz"
+      },
+      "parent": {
+        "content": "$2",
+        "example": "Music"
+      }
+    }
+  },
+  "dndMovedGroupTop": {
+    "message": "“$GROUP$” movido para o nível principal",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Jazz"
+      }
+    }
+  },
+  "dndMoveUndone": {
+    "message": "Movimento desfeito"
+  },
+  "dndMoveGroupError": {
+    "message": "Não foi possível mover o grupo"
+  },
+  "dndCantMoveThere": {
+    "message": "Não é possível mover para lá"
+  },
+  "dndUndone": {
+    "message": "Desfeito"
+  },
+  "dndRemovedFrom": {
+    "message": "$NAME$ removido de $GROUP$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Science"
+      }
+    }
+  },
+  "dndAlreadyIn": {
+    "message": "$NAME$ já está em $GROUP$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Science"
+      }
+    }
+  },
+  "dndMovedChannel": {
+    "message": "$NAME$ movido para $GROUP$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Science"
+      }
+    }
+  },
+  "dndMoveChannelError": {
+    "message": "Não foi possível mover $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "dndCopiedChannel": {
+    "message": "$NAME$ copiado para $GROUP$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Science"
+      }
+    }
+  },
+  "dndAddedChannel": {
+    "message": "$NAME$ adicionado a $GROUP$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Science"
+      }
+    }
+  },
+  "dndPickedUpGroup": {
+    "message": "$NAME$ selecionado. Solte na borda de um grupo para reordenar ou sobre um grupo para colocá-lo dentro. Pressione Esc para cancelar.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "dndPickedUpChannel": {
+    "message": "$NAME$ selecionado. Solte em outro grupo para movê-lo; segure Alt ou Option para copiar. Pressione Esc para cancelar.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "dndAddingChannel": {
+    "message": "Adicionando canal a $GROUP$…",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Science"
+      }
+    }
+  },
+  "dndNoChannelInLink": {
+    "message": "Não foi possível encontrar um canal do YouTube nesse link"
+  },
+  "dndNoChannelInLinkDescription": {
+    "message": "Solte o link de um vídeo, de um Short ou de um canal."
+  },
+  "moveRejectSelf": {
+    "message": "Um grupo não pode ser movido para dentro de si mesmo."
+  },
+  "moveRejectCycle": {
+    "message": "Um grupo não pode ser movido para um de seus próprios subgrupos."
+  },
+  "moveRejectDepth": {
+    "message": "Os grupos podem ter no máximo $LEVELS$ níveis de aninhamento.",
+    "placeholders": {
+      "levels": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "moveRejectMissing": {
+    "message": "Esse grupo não existe mais."
+  },
+  "moveRejectNothing": {
+    "message": "Nada para mover."
+  },
+  "feedKindAll": {
+    "message": "Tudo"
+  },
+  "feedKindVideos": {
+    "message": "Vídeos"
+  },
+  "feedKindShorts": {
+    "message": "Shorts"
+  },
+  "feedSignInDescription": {
+    "message": "Seus grupos e os feeds deles aparecem aqui quando você entrar."
+  },
+  "feedGroupLoadError": {
+    "message": "Não foi possível carregar este grupo"
+  },
+  "feedLoadingVideos": {
+    "message": "Carregando vídeos"
+  },
+  "feedNoChannels": {
+    "message": "Ainda não há canais do YouTube neste grupo"
+  },
+  "feedNoChannelsDescription": {
+    "message": "Adicione canais com o botão “Adicionar ao grupo” abaixo de qualquer vídeo ou pelo Nestfeed."
+  },
+  "feedManageInNestfeed": {
+    "message": "Gerenciar no Nestfeed"
+  },
+  "feedVideosLoadError": {
+    "message": "Não foi possível carregar os vídeos"
+  },
+  "feedVideosLoadErrorDescription": {
+    "message": "O YouTube não retornou nenhum dos feeds dos canais deste grupo."
+  },
+  "feedNoShorts": {
+    "message": "Nenhum Short aqui"
+  },
+  "feedNoVideos": {
+    "message": "Nenhum vídeo aqui"
+  },
+  "feedAllWatched": {
+    "message": "Você já assistiu a tudo de recente que corresponde a estes filtros."
+  },
+  "feedNothingMatches": {
+    "message": "Nada recente corresponde a estes filtros."
+  },
+  "feedShowEverything": {
+    "message": "Mostrar tudo"
+  },
+  "videosCount_one": {
+    "message": "$COUNT$ vídeo",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "videosCount_other": {
+    "message": "$COUNT$ vídeos",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "24"
+      }
+    }
+  },
+  "feedFilterVideos": {
+    "message": "Filtrar vídeos"
+  },
+  "feedHideShortsTitle": {
+    "message": "Ocultar Shorts (lembrado para este grupo)"
+  },
+  "feedHideWatched": {
+    "message": "Ocultar assistidos"
+  },
+  "feedNewSinceVisit_one": {
+    "message": "$COUNT$ novo desde sua última visita",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "feedNewSinceVisit_other": {
+    "message": "$COUNT$ novos desde sua última visita",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "6"
+      }
+    }
+  },
+  "feedMarkAllSeen": {
+    "message": "Marcar tudo como visto"
+  },
+  "feedEyebrow": {
+    "message": "Feed do grupo · Nestfeed"
+  },
+  "feedOpenChannel": {
+    "message": "Abrir o canal $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "feedRecentVideos_one": {
+    "message": "$COUNT$ vídeo recente",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "feedRecentVideos_other": {
+    "message": "$COUNT$ vídeos recentes",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "48"
+      }
+    }
+  },
+  "feedPlayAllTitle_one": {
+    "message": "Reproduzir $COUNT$ vídeo em fila, do mais novo ao mais antigo",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "feedPlayAllTitle_other": {
+    "message": "Reproduzir $COUNT$ vídeos em fila, do mais novo ao mais antigo",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "50"
+      }
+    }
+  },
+  "feedPlayAll": {
+    "message": "Reproduzir tudo"
+  },
+  "feedRefresh": {
+    "message": "Atualizar"
+  },
+  "feedCloseTooltip": {
+    "message": "Fechar (Esc)"
+  },
+  "feedClose": {
+    "message": "Fechar feed do grupo"
+  },
+  "feedLoadingProgress_one": {
+    "message": "Carregando $SETTLED$ de $COUNT$ canal",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      },
+      "settled": {
+        "content": "$2",
+        "example": "0"
+      }
+    }
+  },
+  "feedLoadingProgress_other": {
+    "message": "Carregando $SETTLED$ de $COUNT$ canais",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "settled": {
+        "content": "$2",
+        "example": "5"
+      }
+    }
+  },
+  "feedChannelLoadError": {
+    "message": "Não foi possível carregar $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "feedChannelsLoadError_one": {
+    "message": "Não foi possível carregar $COUNT$ canal",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "feedChannelsLoadError_other": {
+    "message": "Não foi possível carregar $COUNT$ canais",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "feedViews_one": {
+    "message": "$COUNT$ visualização",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "feedViews_other": {
+    "message": "$COUNT$ visualizações",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2.6M"
+      }
+    }
+  },
+  "feedWatched": {
+    "message": "Assistido"
+  },
+  "feedNew": {
+    "message": "Novo"
+  },
+  "filterTooltip": {
+    "message": "Filtrar por grupo do Nestfeed"
+  },
+  "filterToolbarLabel": {
+    "message": "Filtrar o feed por grupo do Nestfeed"
+  },
+  "filterAll": {
+    "message": "Tudo"
+  },
+  "filterHidden_one": {
+    "message": "$COUNT$ oculto",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "filterHidden_other": {
+    "message": "$COUNT$ ocultos",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "8"
+      }
+    }
+  },
+  "filterOpenGroupFeed": {
+    "message": "Abrir feed do grupo"
+  },
+  "loginInvalidEmail": {
+    "message": "Digite um endereço de e-mail válido"
+  },
+  "loginPasswordRequired": {
+    "message": "Informe a senha"
+  },
+  "loginPasswordMin": {
+    "message": "Mínimo de 6 caracteres"
+  },
+  "loginFailed": {
+    "message": "Falha ao entrar"
+  },
+  "loginTitle": {
+    "message": "Que bom ter você de volta"
+  },
+  "loginSubtitle": {
+    "message": "Entre para acessar seus grupos"
+  },
+  "loginOrEmail": {
+    "message": "ou continue com e-mail"
+  },
+  "loginEmail": {
+    "message": "E-mail"
+  },
+  "loginEmailPlaceholder": {
+    "message": "voce@exemplo.com"
+  },
+  "loginPassword": {
+    "message": "Senha"
+  },
+  "loginForgotPassword": {
+    "message": "Esqueceu a senha?"
+  },
+  "loginShowPassword": {
+    "message": "Mostrar senha"
+  },
+  "loginHidePassword": {
+    "message": "Ocultar senha"
+  },
+  "loginSigningIn": {
+    "message": "Entrando…"
+  },
+  "loginNewToNestfeed": {
+    "message": "Novo no Nestfeed?"
+  },
+  "loginCreateAccount": {
+    "message": "Criar uma conta"
+  },
+  "optionsFeatureOrganizeTitle": {
+    "message": "Organize suas inscrições"
+  },
+  "optionsFeatureOrganizeText": {
+    "message": "Separe canais do YouTube, séries do Crunchyroll e sites em grupos aninhados."
+  },
+  "optionsFeatureYoutubeTitle": {
+    "message": "Direto no YouTube"
+  },
+  "optionsFeatureYoutubeText": {
+    "message": "Seus grupos aparecem na barra lateral do YouTube e no painel lateral do navegador."
+  },
+  "optionsFeatureUpdatesTitle": {
+    "message": "Fique por dentro"
+  },
+  "optionsFeatureUpdatesText": {
+    "message": "Acompanhe os vídeos mais recentes dos criadores que você gosta, sem distrações."
+  },
+  "optionsFeatureOpenSourceTitle": {
+    "message": "Código aberto e gratuito"
+  },
+  "optionsFeatureOpenSourceText": {
+    "message": "O Nestfeed é desenvolvido de forma aberta e é gratuito."
+  },
+  "optionsAccount": {
+    "message": "Conta"
+  },
+  "optionsAccountDescription": {
+    "message": "Grupos e canais são gerenciados em nestfeed.app."
+  },
+  "optionsSignedInAs": {
+    "message": "Conectado como $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "optionsNotSignedIn": {
+    "message": "Você não está conectado."
+  },
+  "optionsManageSubscriptions": {
+    "message": "Gerenciar inscrições"
+  },
+  "optionsShortcuts": {
+    "message": "Atalhos de teclado"
+  },
+  "optionsShortcutDescription": {
+    "message": "No YouTube, pressione $SHORTCUT$ (ou $KEY$ duas vezes) para abrir a paleta de comandos: vá direto para o feed de um grupo ou para um canal, ou adicione o canal atual a um grupo.",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Alt+G"
+      },
+      "key": {
+        "content": "$2",
+        "example": "G"
+      }
+    }
+  },
+  "optionsShortcutUnset": {
+    "message": "não definido"
+  },
+  "optionsChangeShortcut": {
+    "message": "Alterar atalho"
+  },
+  "optionsChangeShortcutFirefox": {
+    "message": "Altere em about:addons → ⚙ → Gerenciar atalhos de extensões."
+  },
+  "optionsChangeShortcutOther": {
+    "message": "Altere nas configurações de atalhos de extensões do seu navegador."
+  },
+  "optionsSupport": {
+    "message": "Apoie o projeto"
+  },
+  "optionsIntro": {
+    "message": "O Nestfeed é uma extensão totalmente de código aberto que facilita o gerenciamento das suas inscrições. Considere apoiar o projeto com uma doação."
+  },
+  "optionsFeatures": {
+    "message": "Recursos"
+  },
+  "optionsHelp": {
+    "message": "Ajuda e suporte"
+  },
+  "optionsSupportKofi": {
+    "message": "Apoie o Nestfeed no Ko-fi"
+  },
+  "optionsContactSupport": {
+    "message": "Falar com o suporte"
+  },
+  "paletteSectionRecent": {
+    "message": "Recentes"
+  },
+  "paletteSectionActions": {
+    "message": "Ações"
+  },
+  "paletteThisChannel": {
+    "message": "este canal"
+  },
+  "paletteAddChannel": {
+    "message": "Adicionar $NAME$ ao grupo…",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "paletteAddChannelKeywords": {
+    "message": "adicionar canal grupo salvar inscrever atual add channel group save subscribe current"
+  },
+  "paletteSavePage": {
+    "message": "Salvar esta página em um grupo"
+  },
+  "paletteSavePageKeywords": {
+    "message": "favorito site link adicionar salvar bookmark website link add"
+  },
+  "paletteOpenSidePanel": {
+    "message": "Abrir painel lateral"
+  },
+  "paletteOpenSidePanelKeywords": {
+    "message": "barra lateral painel sidebar panel nestfeed"
+  },
+  "paletteManageGroups": {
+    "message": "Gerenciar grupos no Nestfeed"
+  },
+  "paletteManageGroupsKeywords": {
+    "message": "painel editar criar configurações dashboard edit create settings nestfeed.app"
+  },
+  "paletteSidePanelToolbar": {
+    "message": "Abra o painel lateral pela barra de ferramentas"
+  },
+  "paletteSidePanelToolbarDescription": {
+    "message": "Clique no ícone do Nestfeed na barra de ferramentas do navegador para abrir o painel lateral."
+  },
+  "paletteLabel": {
+    "message": "Paleta de comandos do Nestfeed"
+  },
+  "paletteSearchLabel": {
+    "message": "Buscar grupos, canais e ações"
+  },
+  "paletteSearchPlaceholder": {
+    "message": "Buscar grupos, canais e ações…"
+  },
+  "paletteSearchActionsPlaceholder": {
+    "message": "Buscar ações…"
+  },
+  "paletteResultsLabel": {
+    "message": "Resultados"
+  },
+  "paletteSignInHint": {
+    "message": "Entre para buscar seus grupos e canais."
+  },
+  "paletteNoResults": {
+    "message": "Nenhum resultado para “$QUERY$”",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "music"
+      }
+    }
+  },
+  "paletteGroupsLoadError": {
+    "message": "Não foi possível carregar seus grupos."
+  },
+  "paletteResults_one": {
+    "message": "$COUNT$ resultado",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "paletteResults_other": {
+    "message": "$COUNT$ resultados",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      }
+    }
+  },
+  "paletteHintNavigate": {
+    "message": "navegar"
+  },
+  "paletteHintOpenFeed": {
+    "message": "abrir feed"
+  },
+  "paletteHintOpen": {
+    "message": "abrir"
+  },
+  "paletteHintOpenOnNestfeed": {
+    "message": "abrir no Nestfeed"
+  },
+  "paletteHintNewTab": {
+    "message": "nova aba"
+  },
+  "paletteHintNextSection": {
+    "message": "próxima seção"
+  },
+  "paletteChangeShortcutTitle": {
+    "message": "Altere em chrome://extensions/shortcuts"
+  },
+  "paletteChannelIn": {
+    "message": "Em $GROUPS$",
+    "placeholders": {
+      "groups": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "paletteSubgroups_one": {
+    "message": "$COUNT$ subgrupo",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "paletteSubgroups_other": {
+    "message": "$COUNT$ subgrupos",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "paletteBack": {
+    "message": "Voltar"
+  },
+  "paletteBackHint": {
+    "message": "para a paleta de comandos"
+  },
+  "panelGroupDeleted": {
+    "message": "Grupo excluído"
+  },
+  "panelGroupDeletedDescription": {
+    "message": "“$NAME$” foi excluído.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "panelDeleteGroupError": {
+    "message": "Não foi possível excluir o grupo"
+  },
+  "panelRemovedFromGroup": {
+    "message": "Removido do grupo"
+  },
+  "panelRemoveChannelError": {
+    "message": "Não foi possível remover o canal"
+  },
+  "panelNoGroupsDescription": {
+    "message": "Crie um grupo no Nestfeed para organizar seus canais e encontre-os aqui."
+  },
+  "panelNoResults": {
+    "message": "Nenhum resultado"
+  },
+  "panelNoResultsDescription": {
+    "message": "Nada corresponde a “$QUERY$”.",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "music"
+      }
+    }
+  },
+  "panelCollapseAllGroups": {
+    "message": "Recolher todos os grupos"
+  },
+  "panelCollapseAll": {
+    "message": "Recolher tudo"
+  },
+  "panelYourGroups": {
+    "message": "Seus grupos"
+  },
+  "panelSearchPlaceholder": {
+    "message": "Buscar grupos e canais"
+  },
+  "panelAddPageToGroup": {
+    "message": "Adicionar página a um grupo"
+  },
+  "panelAddPage": {
+    "message": "Adicionar página"
+  },
+  "panelGroupsFound_one": {
+    "message": "$COUNT$ grupo encontrado",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "panelGroupsFound_other": {
+    "message": "$COUNT$ grupos encontrados",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "panelDeleteGroupTitle": {
+    "message": "Excluir grupo?"
+  },
+  "panelDeleteGroupDescription": {
+    "message": "“$NAME$” e sua lista de canais serão excluídos permanentemente. Isso não pode ser desfeito.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "panelDeleteGroupConfirm": {
+    "message": "Excluir grupo"
+  },
+  "panelRemoveChannelTitle": {
+    "message": "Remover do grupo?"
+  },
+  "panelRemoveChannelDescription": {
+    "message": "“$NAME$” será removido deste grupo.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "panelRemoveChannelConfirm": {
+    "message": "Remover"
+  },
+  "panelNewGroup": {
+    "message": "Novo grupo"
+  },
+  "panelOpensNestfeed": {
+    "message": "Abre o nestfeed.app"
+  },
+  "panelAccountMenu": {
+    "message": "Menu da conta de $EMAIL$",
+    "placeholders": {
+      "email": {
+        "content": "$1",
+        "example": "ada@example.com"
+      }
+    }
+  },
+  "panelOpenDashboard": {
+    "message": "Abrir painel"
+  },
+  "panelExtensionOptions": {
+    "message": "Opções da extensão"
+  },
+  "panelSupportNestfeed": {
+    "message": "Apoie o Nestfeed"
+  },
+  "panelSignOut": {
+    "message": "Sair"
+  },
+  "panelSignOutError": {
+    "message": "Não foi possível sair"
+  },
+  "addPageAdded": {
+    "message": "Página adicionada"
+  },
+  "addPageAddedTo": {
+    "message": "$HOST$ foi adicionado a $GROUP$.",
+    "placeholders": {
+      "host": {
+        "content": "$1",
+        "example": "example.com"
+      },
+      "group": {
+        "content": "$2",
+        "example": "Reading"
+      }
+    }
+  },
+  "addPageDescription": {
+    "message": "Salve qualquer página da web em um grupo para encontrá-la junto aos seus canais."
+  },
+  "addPageError": {
+    "message": "Não foi possível adicionar esta página."
+  },
+  "addPageUrlLabel": {
+    "message": "URL da página"
+  },
+  "addPageUseCurrentTab": {
+    "message": "Usar aba atual"
+  },
+  "addPageInvalidUrl": {
+    "message": "Digite um endereço da web válido."
+  },
+  "addPageFilterGroups": {
+    "message": "Filtrar grupos"
+  },
+  "addPageCreateGroupFirst": {
+    "message": "Crie um grupo primeiro para salvar páginas."
+  },
+  "addPageNoGroupsMatch": {
+    "message": "Nenhum grupo corresponde a “$QUERY$”.",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "news"
+      }
+    }
+  },
+  "channelTypeYoutube": {
+    "message": "YouTube"
+  },
+  "channelTypeAnime": {
+    "message": "Crunchyroll"
+  },
+  "channelTypeWebsite": {
+    "message": "Site"
+  },
+  "channelOpensInNewTabTyped": {
+    "message": "($TYPE$, abre em uma nova aba)",
+    "placeholders": {
+      "type": {
+        "content": "$1",
+        "example": "YouTube"
+      }
+    }
+  },
+  "channelOpensInNewTab": {
+    "message": "(abre em uma nova aba)"
+  },
+  "channelLinkCopied": {
+    "message": "Link copiado"
+  },
+  "channelCopyLinkError": {
+    "message": "Não foi possível copiar o link"
+  },
+  "channelMoreActions": {
+    "message": "Mais ações para $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "channelOpenInNewTab": {
+    "message": "Abrir em nova aba"
+  },
+  "channelCopyLink": {
+    "message": "Copiar link"
+  },
+  "channelRemoveFromGroup": {
+    "message": "Remover do grupo"
+  },
+  "panelChannelSearchFailed": {
+    "message": "A busca de canais falhou"
+  },
+  "commonGroupFallback": {
+    "message": "grupo"
+  },
+  "panelCantReach": {
+    "message": "Não foi possível acessar o Nestfeed"
+  },
+  "panelCantReachDescription": {
+    "message": "Verifique sua conexão com a internet e tente novamente."
+  },
+  "panelSubGroups": {
+    "message": "Subgrupos de $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "panelGroupMoreActions": {
+    "message": "Mais ações para $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "panelAddPageToThisGroup": {
+    "message": "Adicionar página ao grupo"
+  },
+  "panelOpenInNestfeed": {
+    "message": "Abrir no Nestfeed"
+  },
+  "commonDelete": {
+    "message": "Excluir"
+  },
+  "quickAddThisChannel": {
+    "message": "Este canal"
+  },
+  "quickAddSaveToGroups": {
+    "message": "Salve nos seus grupos"
+  },
+  "quickAddFinding": {
+    "message": "Identificando o canal…"
+  },
+  "quickAddDetectError": {
+    "message": "Não foi possível identificar o canal nesta página. Aguarde a página terminar de carregar e tente novamente."
+  },
+  "quickAddSearchPlaceholder": {
+    "message": "Busque ou crie um grupo…"
+  },
+  "quickAddNamePlaceholder": {
+    "message": "Dê um nome ao novo grupo…"
+  },
+  "quickAddSearchLabel": {
+    "message": "Buscar ou criar um grupo"
+  },
+  "quickAddFirstGroupHint": {
+    "message": "Digite um nome acima para criar seu primeiro grupo."
+  },
+  "quickAddNotInAnyGroup": {
+    "message": "Não está em nenhum grupo"
+  },
+  "quickAddSavedIn_one": {
+    "message": "Salvo em $COUNT$ grupo",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "quickAddSavedIn_other": {
+    "message": "Salvo em $COUNT$ grupos",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "quickAddCreate": {
+    "message": "Criar “$NAME$”",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Cooking"
+      }
+    }
+  },
+  "quickAddAddedTo": {
+    "message": "Adicionado a $GROUP$",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "quickAddAddError": {
+    "message": "Não foi possível adicionar a $GROUP$",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "quickAddRemovedFrom": {
+    "message": "Removido de $GROUP$",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "quickAddRemoveError": {
+    "message": "Não foi possível remover de $GROUP$",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "quickAddCreated": {
+    "message": "$GROUP$ criado",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Cooking"
+      }
+    }
+  },
+  "quickAddCreateError": {
+    "message": "Não foi possível criar o grupo"
+  },
+  "sidebarHeading": {
+    "message": "Meus grupos"
+  },
+  "sidebarHeadingShort": {
+    "message": "Grupos"
+  },
+  "sidebarDropHint": {
+    "message": "Solte em um grupo"
+  },
+  "sidebarExpandAll": {
+    "message": "Expandir todos os grupos"
+  },
+  "sidebarShowFewer": {
+    "message": "Mostrar menos"
+  },
+  "sidebarShowMore_one": {
+    "message": "Mostrar mais $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "sidebarShowMore_other": {
+    "message": "Mostrar mais $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "sidebarSignedOutDescription": {
+    "message": "Veja seus grupos de canais aqui"
+  },
+  "sidebarCreateFirstGroup": {
+    "message": "Crie seu primeiro grupo"
+  },
+  "sidebarCreateFirstGroupDescription": {
+    "message": "Organize canais em grupos"
+  },
+  "sidebarClickToRetry": {
+    "message": "Clique para tentar novamente"
+  },
+  "sidebarCollapseGroup": {
+    "message": "Recolher $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "sidebarExpandGroup": {
+    "message": "Expandir $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "sidebarShowInSidebar": {
+    "message": "Mostrar na barra lateral"
+  },
+  "sidebarRailUnread": {
+    "message": "$LABEL$, $UNREAD$",
+    "placeholders": {
+      "label": {
+        "content": "$1",
+        "example": "Groups"
+      },
+      "unread": {
+        "content": "$2",
+        "example": "3 new videos since your last visit"
+      }
+    }
+  },
+  "sidebarUnread_one": {
+    "message": "$COUNT$ vídeo novo desde sua última visita",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "sidebarUnread_other": {
+    "message": "$COUNT$ vídeos novos desde sua última visita",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "moveMenuGroup": {
+    "message": "Mover $NAME$…",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Music"
+      }
+    }
+  },
+  "moveMenuChannel": {
+    "message": "Mover $NAME$…",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Veritasium"
+      }
+    }
+  },
+  "websiteTitle": {
+    "message": "Salvar página em um grupo"
+  },
+  "websiteDescription": {
+    "message": "Guarde esta página em um dos seus grupos do Nestfeed."
+  },
+  "websiteSaveError": {
+    "message": "Não foi possível salvar esta página"
+  },
+  "websiteSavedTo": {
+    "message": "Salvo em $GROUP$",
+    "placeholders": {
+      "group": {
+        "content": "$1",
+        "example": "Reading"
+      }
+    }
+  },
+  "commonSearchGroups": {
+    "message": "Buscar grupos"
+  },
+  "commonSearchGroupsPlaceholder": {
+    "message": "Buscar grupos…"
+  },
+  "commonCreateAGroup": {
+    "message": "Criar um grupo"
+  },
+  "commonNoGroupsMatch": {
+    "message": "Nenhum grupo corresponde a “$QUERY$”",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "news"
+      }
+    }
+  },
+  "toastNotifications": {
+    "message": "Notificações"
+  },
+  "toastDismiss": {
+    "message": "Dispensar notificação"
+  },
+  "linkOpensInNewTab": {
+    "message": "(abre em uma nova aba)"
+  },
+  "feedLinksHeading": {
+    "message": "Links"
+  },
+  "linksCount_one": {
+    "message": "$COUNT$ link",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "linksCount_other": {
+    "message": "$COUNT$ links",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "feedLinksShowAll": {
+    "message": "Mostrar todos ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "feedLinksShowLess": {
+    "message": "Mostrar menos"
+  }
+}

@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, test & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLASMO_PUBLIC_GROUPIFY_URL: ${{ vars.PLASMO_PUBLIC_GROUPIFY_URL || 'https://nestfeed.app' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+
+      - run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Unit tests
+        run: bun test --coverage
+
+      - name: Build (Chrome MV3)
+        run: bun run build:chrome
+
+      - name: Build (Firefox MV2)
+        run: bun run build:firefox
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: extension-builds
+          path: |
+            build/chrome-mv3-prod
+            build/firefox-mv2-prod
+          retention-days: 7

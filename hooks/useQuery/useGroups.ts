@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { type ApiResponse, apiClient } from "@/hooks/api/api-client"
 import { queryKeys } from "@/hooks/utils/queryKeys"
+import { groupsQueryFn } from "@/core/snapshot/query-sync"
 import type { Pagination } from "./types"
 
 // Types for groups
@@ -14,6 +15,7 @@ export interface Group {
   nestingLevel?: number
   displayOrder?: number
   parentId?: string | null
+  enableGroupshelf?: boolean | null
   createdAt: string
   channelCount: number
   updatedAt: string
@@ -53,6 +55,7 @@ export interface UpdateGroupRequest {
   icon?: string
   category?: string
   parentId?: string | null
+  enableGroupshelf?: boolean | null
 }
 
 // Query function to fetch all groups
@@ -86,7 +89,9 @@ export function useGroups(params?: {
 }) {
   return useQuery({
     queryKey: ["groups", params],
-    queryFn: () => getGroups(params),
+    // The first page of 100 groups comes from the shared background snapshot
+    // when the client is synced (see src/core/snapshot/query-sync.ts).
+    queryFn: (context) => groupsQueryFn(context, params, () => getGroups(params)),
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000 // 10 minutes
   })
@@ -111,6 +116,35 @@ const updateGroupDisplayOrder = async (
     display_order: displayOrder
   })
 }
+
+/**
+ * Sets absolute display orders for several groups in one transaction
+ * (PUT /api/v2/groups/display-order/bulk). Used by drag & drop reordering,
+ * which sends the full, final order of the affected siblings.
+ */
+const updateGroupsDisplayOrderBulk = async (
+  orders: Array<{ groupId: string; displayOrder: number }>
+): Promise<void> => {
+  await apiClient.put("/api/v2/groups/display-order/bulk", { orders })
+}
+
+/**
+ * Moves a group under another (or to the top level with `null`). The API's
+ * PUT replaces every editable field, so the group's current values are sent
+ * along with the new parent.
+ */
+const moveGroupToParent = async (
+  group: Pick<Group, "id" | "name" | "icon" | "description" | "category" | "enableGroupshelf">,
+  parentId: string | null
+): Promise<Group> =>
+  updateGroup(group.id, {
+    name: group.name,
+    icon: group.icon || "lucide:folder-kanban",
+    description: group.description ?? undefined,
+    category: group.category ?? "",
+    enableGroupshelf: group.enableGroupshelf ?? undefined,
+    parentId
+  })
 
 // Create a new group
 const createGroup = async (data: CreateGroupRequest): Promise<Group> => {
@@ -200,4 +234,11 @@ export function useDeleteGroup() {
   })
 }
 
-export { getGroups, getGroup, updateGroup, deleteGroup }
+export {
+  getGroups,
+  getGroup,
+  updateGroup,
+  deleteGroup,
+  updateGroupsDisplayOrderBulk,
+  moveGroupToParent
+}
