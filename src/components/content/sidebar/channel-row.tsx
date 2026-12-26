@@ -5,11 +5,14 @@ import { cn } from "@/lib/utils"
 
 import { ChannelAvatar } from "../channel-avatar"
 import { useYouTubeLocation } from "../hooks/use-youtube-location"
+import { LinkFavicon } from "../link-favicon"
 import { getChannelHref } from "../lib/channel-url"
+import { toCustomLink } from "../lib/custom-link"
 import { isSameChannel, parseChannelIdentity } from "../lib/youtube"
 import { useGuideDnd } from "./guide-dnd"
 import { ChannelMoveMenu } from "./row-move-menu"
 import { rowIndent, yt } from "./yt-styles"
+import { t } from "@/lib/i18n"
 
 /** True when the current page is this channel (its home, videos, about…). */
 function useIsCurrentChannel(channel: Channel, external: boolean) {
@@ -25,7 +28,8 @@ function useIsCurrentChannel(channel: Channel, external: boolean) {
 
 /**
  * A channel inside an expanded group, styled like a guide subscription entry.
- * Inside the guide section (with its group known) it can be dragged to
+ * Custom links (saved pages, other sites) show their favicon and domain and
+ * open in a new tab. Inside the guide section (with its group known) it can be dragged to
  * another group, or moved/copied from its "Move…" menu.
  */
 export function ChannelRow({
@@ -37,7 +41,10 @@ export function ChannelRow({
   depth?: number
   group?: { id: string; name: string }
 }) {
-  const { href, external } = getChannelHref(channel)
+  const link = useMemo(() => toCustomLink(channel), [channel])
+  const resolved = getChannelHref(channel)
+  const href = link?.href ?? resolved.href
+  const external = !!link || resolved.external
   const current = useIsCurrentChannel(channel, external)
   const dnd = useGuideDnd()
   const record = {
@@ -49,10 +56,11 @@ export function ChannelRow({
     contentType: channel.contentType
   }
   const movable = !!dnd && !!group
-  const link = (
+  const row = (
     <a
       href={href}
-      title={channel.name}
+      title={link ? `${link.name} — ${link.domain}` : channel.name}
+      data-custom-link={link ? "" : undefined}
       data-external-id={channel.id}
       aria-current={current ? "page" : undefined}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
@@ -68,18 +76,23 @@ export function ChannelRow({
         dnd?.item?.kind === "channel" && dnd.item.record.id === channel.id && "opacity-40",
         current && cn(yt.activeBg, "font-medium")
       )}>
-      <ChannelAvatar
-        src={channel.thumbnail}
-        name={channel.name}
-        className={cn("size-6", yt.skeleton, yt.textSecondary)}
-      />
-      <span className="min-w-0 flex-1 truncate">{channel.name}</span>
+      {link ? (
+        <LinkFavicon icons={link.icons} className={yt.textSecondary} />
+      ) : (
+        <ChannelAvatar
+          src={channel.thumbnail}
+          name={channel.name}
+          className={cn("size-6", yt.skeleton, yt.textSecondary)}
+        />
+      )}
+      <span className="min-w-0 flex-1 truncate">{link?.name ?? channel.name}</span>
+      {external && <span className="sr-only">{t("linkOpensInNewTab")}</span>}
     </a>
   )
-  if (!movable) return link
+  if (!movable) return row
   return (
     <div className="group/row relative">
-      {link}
+      {row}
       <ChannelMoveMenu channel={record} from={group} className="right-1" />
     </div>
   )

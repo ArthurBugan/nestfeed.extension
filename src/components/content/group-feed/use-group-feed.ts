@@ -5,6 +5,7 @@ import { getGroup, useGroups, type Group } from "@/hooks/useQuery/useGroups"
 import { queryKeys } from "@/hooks/utils/queryKeys"
 
 import { GROUPS_LIMIT } from "../lib/constants"
+import { getCustomLinks, type CustomLink } from "../lib/custom-link"
 import { buildGroupTree } from "../lib/group-tree"
 import { resolveHandle } from "../lib/youtube"
 import { collectGroupChannels, findGroupNode } from "../feed-filter/match"
@@ -57,6 +58,8 @@ function combineFeeds(results: FeedResult[]) {
 export interface GroupFeedData {
   group: Pick<Group, "id" | "name" | "icon"> | null
   channels: FeedChannel[]
+  /** Saved pages and other non-YouTube entries, subgroups included. */
+  links: CustomLink[]
   videos: FeedVideo[]
   /** The group itself is still loading. */
   isGroupLoading: boolean
@@ -94,14 +97,13 @@ export function useGroupFeed(groupId: string | null): GroupFeedData {
     return findGroupNode(buildGroupTree(listQuery.data?.data), groupId)
   }, [groupId, listQuery.data?.data])
 
-  const channels = useMemo(
-    () =>
-      getFeedChannels([
-        ...(groupQuery.data?.channels ?? []),
-        ...collectGroupChannels(listNode)
-      ]),
+  // The group's own entries (group endpoint) plus every subgroup's (list).
+  const entries = useMemo(
+    () => [...(groupQuery.data?.channels ?? []), ...collectGroupChannels(listNode)],
     [groupQuery.data?.channels, listNode]
   )
+  const channels = useMemo(() => getFeedChannels(entries), [entries])
+  const links = useMemo(() => getCustomLinks(entries), [entries])
 
   const feeds = useQueries({
     queries: channels.map((channel) => ({
@@ -136,6 +138,7 @@ export function useGroupFeed(groupId: string | null): GroupFeedData {
   return {
     group: group ? { id: String(group.id), name: group.name, icon: group.icon } : null,
     channels,
+    links,
     isGroupLoading: !group && (groupQuery.isPending || listQuery.isPending) && !!groupId,
     groupError: !group ? (groupQuery.error ?? listQuery.error) : null,
     videos: feeds.videos,

@@ -2,6 +2,7 @@ import type { Channel } from "@/hooks/useQuery/useGroups"
 
 import { tp, uiLocale } from "@/lib/i18n"
 
+import { isCustomLink } from "../lib/custom-link"
 import { parseChannelIdentity } from "../lib/youtube"
 import type { FeedVideo } from "./rss"
 
@@ -27,7 +28,7 @@ export function getFeedChannels(channels: Channel[] | null | undefined): FeedCha
   const seen = new Set<string>()
   const result: FeedChannel[] = []
   for (const channel of channels ?? []) {
-    if (channel.contentType && channel.contentType !== "youtube") continue
+    if (isCustomLink(channel)) continue
     let identity = parseChannelIdentity(channel.channelId)
     if (!identity.ucId && !identity.handle) identity = parseChannelIdentity(channel.url)
     const key = identity.ucId ?? identity.handle

@@ -1,5 +1,7 @@
+
 import type { Channel } from "@/hooks/useQuery/useGroups"
 
+import { isCustomLink } from "../lib/custom-link"
 import type { GroupNode } from "../lib/group-tree"
 import { parseChannelIdentity } from "../lib/youtube"
 
@@ -58,7 +60,7 @@ export function findGroupNode(tree: GroupNode[], id: string): GroupNode | null {
 export function buildGroupMatcher(channels: Channel[]): GroupMatcher {
   const matcher: GroupMatcher = { ucIds: new Set(), handles: new Set(), names: new Set() }
   for (const channel of channels) {
-    if (channel.contentType && channel.contentType !== "youtube") continue
+    if (isCustomLink(channel)) continue
     for (const value of [channel.channelId, channel.url]) {
       const { ucId, handle } = parseChannelIdentity(value)
       if (ucId) matcher.ucIds.add(ucId)

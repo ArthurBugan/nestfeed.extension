@@ -1422,5 +1422,41 @@
   },
   "toastDismiss": {
     "message": "Dispensar notificação"
+  },
+  "linkOpensInNewTab": {
+    "message": "(abre em uma nova aba)"
+  },
+  "feedLinksHeading": {
+    "message": "Links"
+  },
+  "linksCount_one": {
+    "message": "$COUNT$ link",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "linksCount_other": {
+    "message": "$COUNT$ links",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "feedLinksShowAll": {
+    "message": "Mostrar todos ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "feedLinksShowLess": {
+    "message": "Mostrar menos"
   }
 }

@@ -17,6 +17,7 @@ import {
   type FeedFilter,
   type FeedKind
 } from "./feed-utils"
+import { FeedLinks } from "./feed-links"
 import { pageBackground, ytf } from "./feed-styles"
 import { navigateToChannel } from "./navigate"
 import { usePageCover } from "./page-cover"
@@ -154,6 +155,9 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
         ))}
       </FeedGrid>
     )
+  } else if (total === 0 && feed.links.length > 0) {
+    // Links only: the links section above is the whole page.
+    body = null
   } else if (total === 0) {
     body = (
       <FeedMessage
@@ -233,6 +237,7 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
             icon={feed.group?.icon}
             dark={dark}
             channels={feed.channels}
+            linkCount={feed.links.length}
             videoCount={feed.videos.length}
             refreshing={feed.isFetchingFeeds}
             onRefresh={feed.refetch}
@@ -241,6 +246,13 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
             playAllUrl={playAllUrl}
             playAllCount={Math.min(visible.length, 50)}
           />
+
+          {!feed.groupError && (
+            <FeedLinks
+              links={feed.links}
+              className={cn("pt-3", total > 0 ? cn("mb-2 border-b border-solid pb-6", ytf.border) : "pb-3")}
+            />
+          )}
 
           {total > 0 && !feed.groupError && (
             <div
@@ -325,6 +337,7 @@ function FeedHeader({
   icon,
   dark,
   channels,
+  linkCount,
   videoCount,
   refreshing,
   onRefresh,
@@ -339,6 +352,8 @@ function FeedHeader({
   icon?: string
   dark: boolean
   channels: FeedChannel[]
+  /** Saved links (non-YouTube entries), counted next to the channels. */
+  linkCount: number
   videoCount: number
   refreshing: boolean
   onRefresh: () => void
@@ -391,7 +406,12 @@ function FeedHeader({
             </span>
           )}
           <span>
-            {tp("channelsCount", channels.length)}
+            {[
+              channels.length > 0 || linkCount === 0 ? tp("channelsCount", channels.length) : null,
+              linkCount > 0 ? tp("linksCount", linkCount) : null
+            ]
+              .filter(Boolean)
+              .join(" • ")}
             {videoCount > 0 && ` • ${tp("feedRecentVideos", videoCount)}`}
           </span>
         </div>

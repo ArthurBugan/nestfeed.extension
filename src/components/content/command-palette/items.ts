@@ -6,6 +6,7 @@
 import type { Channel } from "@/hooks/useQuery/useGroups"
 
 import { getChannelHref } from "../lib/channel-url"
+import { isYouTubeChannel } from "../lib/custom-link"
 import type { GroupNode } from "../lib/group-tree"
 import { parseChannelIdentity } from "../lib/youtube"
 import { matchFields, type Field } from "./fuzzy"
@@ -103,8 +104,7 @@ export function buildGroupItems(roots: GroupNode[]): GroupItem[] {
 
 /** Identity key: UC id / @handle for YouTube, the link otherwise. */
 function channelKey(channel: Channel, href: string) {
-  const isYouTube = !channel.contentType || channel.contentType === "youtube"
-  if (isYouTube) {
+  if (isYouTubeChannel(channel)) {
     const { ucId, handle } = parseChannelIdentity(channel.url || channel.channelId)
     if (ucId || handle) return `channel:${ucId ?? handle}`
   }

@@ -302,5 +302,11 @@
   "commonCreateAGroup": "Create a group",
   "commonNoGroupsMatch": "No groups match “$1”",
   "toastNotifications": "Notifications",
-  "toastDismiss": "Dismiss notification"
+  "toastDismiss": "Dismiss notification",
+  "linkOpensInNewTab": "(opens in a new tab)",
+  "feedLinksHeading": "Links",
+  "linksCount_one": "$1 link",
+  "linksCount_other": "$1 links",
+  "feedLinksShowAll": "Show all ($1)",
+  "feedLinksShowLess": "Show less"
 }

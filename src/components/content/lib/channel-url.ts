@@ -1,6 +1,7 @@
 import type { Channel } from "@/hooks/useQuery/useGroups"
 import { getChannelUrl } from "@/lib/utils"
 
+import { isYouTubeChannel } from "./custom-link"
 import { parseChannelIdentity } from "./youtube"
 
 /**
@@ -12,8 +13,7 @@ import { parseChannelIdentity } from "./youtube"
  */
 export function getChannelHref(channel: Pick<Channel, "contentType" | "url" | "channelId">) {
   const value = channel.url || channel.channelId
-  const isYouTube = !channel.contentType || channel.contentType === "youtube"
-  if (isYouTube) {
+  if (isYouTubeChannel(channel)) {
     const { ucId, handle } = parseChannelIdentity(value)
     if (ucId) return { href: `https://www.youtube.com/channel/${ucId}`, external: false }
     if (handle) return { href: `https://www.youtube.com/${handle}`, external: false }

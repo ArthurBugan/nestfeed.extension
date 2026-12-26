@@ -1726,5 +1726,47 @@
   "toastDismiss": {
     "message": "Dismiss notification",
     "description": "Accessible label of a toast's close button."
+  },
+  "linkOpensInNewTab": {
+    "message": "(opens in a new tab)",
+    "description": "Screen-reader-only hint after a link that opens another site in a new tab."
+  },
+  "feedLinksHeading": {
+    "message": "Links",
+    "description": "Group feed heading of the section listing the group's saved links (pages from other sites)."
+  },
+  "linksCount_one": {
+    "message": "$COUNT$ link",
+    "description": "Number of saved links (non-YouTube pages) in a group (singular form).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "linksCount_other": {
+    "message": "$COUNT$ links",
+    "description": "Number of saved links (non-YouTube pages) in a group (plural form).",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "feedLinksShowAll": {
+    "message": "Show all ($COUNT$)",
+    "description": "Group feed button that expands the links section. $COUNT$ is the total number of links.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "feedLinksShowLess": {
+    "message": "Show less",
+    "description": "Group feed button that collapses the links section back to its first row."
   }
 }
