@@ -151,9 +151,9 @@ const TriggerButton = forwardRef<
       className={cn(
         "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full font-medium whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-1",
         variant === "watch"
-          ? "ml-2 h-9 px-4 text-sm bg-[color:var(--yt-spec-badge-chip-background,rgba(0,0,0,0.05))] text-[color:var(--yt-spec-text-primary,#0f0f0f)] hover:bg-[color:var(--yt-spec-10-percent-layer,rgba(0,0,0,0.1))] focus-visible:ring-[color:var(--yt-spec-call-to-action,#065fd4)]"
+          ? "ml-2 h-9 px-4 text-sm bg-(--nf-yt-hover) text-(--nf-yt-text) hover:bg-(--nf-yt-active) focus-visible:ring-(--nf-yt-cta)"
           : "ml-2 h-8 px-3 text-[13px] bg-black/40 text-white backdrop-blur-sm hover:bg-black/60 focus-visible:ring-white",
-        "data-[state=open]:bg-[color:var(--yt-spec-10-percent-layer,rgba(0,0,0,0.1))]",
+        "data-[state=open]:bg-(--nf-yt-active)",
         className
       )}
       {...props}>

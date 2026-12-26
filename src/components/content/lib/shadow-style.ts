@@ -26,6 +26,28 @@ const CONTENT_SCALE = `
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+/*
+ * YouTube theme bridge. YouTube's current design system exposes
+ * --yt-sys-color-baseline--*; older builds used --yt-spec-*. Both inherit into
+ * the shadow root from <html>. The last fallback follows our own .dark class
+ * (set from html[dark]) so rows never end up dark-on-dark.
+ */
+.nf-root {
+  --nf-yt-text: var(--yt-sys-color-baseline--text-primary, var(--yt-spec-text-primary, #0f0f0f));
+  --nf-yt-text-secondary: var(--yt-sys-color-baseline--text-secondary, var(--yt-spec-text-secondary, #606060));
+  --nf-yt-hover: var(--yt-sys-color-baseline--additive-background, var(--yt-spec-badge-chip-background, rgba(0, 0, 0, 0.05)));
+  --nf-yt-active: var(--yt-sys-color-baseline--outline, var(--yt-spec-10-percent-layer, rgba(0, 0, 0, 0.1)));
+  --nf-yt-divider: var(--yt-sys-color-baseline--outline, var(--yt-spec-10-percent-layer, rgba(0, 0, 0, 0.1)));
+  --nf-yt-cta: var(--yt-sys-color-baseline--call-to-action, var(--yt-spec-call-to-action, #065fd4));
+}
+.nf-root.dark {
+  --nf-yt-text: var(--yt-sys-color-baseline--text-primary, var(--yt-spec-text-primary, #f1f1f1));
+  --nf-yt-text-secondary: var(--yt-sys-color-baseline--text-secondary, var(--yt-spec-text-secondary, #aaaaaa));
+  --nf-yt-hover: var(--yt-sys-color-baseline--additive-background, var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1)));
+  --nf-yt-active: var(--yt-sys-color-baseline--outline, var(--yt-spec-10-percent-layer, rgba(255, 255, 255, 0.2)));
+  --nf-yt-divider: var(--yt-sys-color-baseline--outline, var(--yt-spec-10-percent-layer, rgba(255, 255, 255, 0.2)));
+  --nf-yt-cta: var(--yt-sys-color-baseline--call-to-action, var(--yt-spec-call-to-action, #3ea6ff));
+}
 .nf-root {
   font-family: var(--font-sans, system-ui, sans-serif);
   font-size: 14px;
