@@ -1,5 +1,6 @@
 import { setupToolbarAction } from "@/lib/browser-compat"
 
+import { setupCommandPalette } from "./command-palette"
 import { registerIconHandler } from "./icons"
 import { registerSnapshotHandler } from "./snapshot"
 
@@ -13,3 +14,6 @@ registerIconHandler()
 
 // Chrome side panel / Firefox sidebar / Safari popup: see browser-compat.
 setupToolbarAction()
+
+// Command palette shortcut (Alt+G, rebindable) → active tab.
+setupCommandPalette()

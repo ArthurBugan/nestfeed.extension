@@ -11,7 +11,7 @@ import {
   Sparkles,
   Tv
 } from "lucide-react"
-import type { ElementType, ReactNode } from "react"
+import { useEffect, useState, type ElementType, type ReactNode } from "react"
 
 import { useColorScheme } from "@/components/panel/hooks/use-color-scheme"
 import {
@@ -20,6 +20,11 @@ import {
   SUPPORT_URL,
   WEB_URL
 } from "@/components/panel/lib/links"
+import {
+  DEFAULT_SHORTCUT,
+  formatShortcut,
+  PALETTE_COMMAND
+} from "@/components/content/command-palette/keys"
 import { Logo } from "@/components/panel/logo"
 import { Button } from "@/components/ui/button"
 import {
@@ -33,6 +38,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { installSnapshotSync } from "@/core/snapshot/query-sync"
 import { useUser } from "@/hooks/useQuery/useUser"
 import { queryClient } from "@/hooks/utils/queryClient"
+import { extensionApi, getBrowserType } from "@/lib/browser-compat"
 
 installSnapshotSync(queryClient)
 
@@ -103,6 +109,53 @@ function AccountCard() {
   )
 }
 
+/** Shows the command palette shortcut and where to change it. */
+function ShortcutsCard() {
+  const [shortcut, setShortcut] = useState<string | null>(null)
+  const browser = getBrowserType()
+
+  useEffect(() => {
+    Promise.resolve(extensionApi()?.commands?.getAll?.())
+      .then((commands: { name?: string; shortcut?: string }[] | undefined) => {
+        const command = commands?.find((c) => c.name === PALETTE_COMMAND)
+        setShortcut(command ? command.shortcut ?? "" : DEFAULT_SHORTCUT)
+      })
+      .catch(() => setShortcut(DEFAULT_SHORTCUT))
+  }, [])
+
+  const openSettings = () => {
+    if (browser === "chrome") chrome.tabs?.create?.({ url: "chrome://extensions/shortcuts" })
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Keyboard shortcuts</CardTitle>
+        <CardDescription>
+          On YouTube, press{" "}
+          <kbd className="rounded border bg-muted px-1.5 py-0.5 font-sans text-xs font-medium">
+            {shortcut === null ? "…" : shortcut ? formatShortcut(shortcut) : "unset"}
+          </kbd>{" "}
+          (or <kbd className="rounded border bg-muted px-1.5 py-0.5 font-sans text-xs font-medium">G</kbd>{" "}
+          twice) to open the command palette: jump to a group's feed or a
+          channel, or add the current channel to a group.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="text-sm text-muted-foreground">
+        {browser === "chrome" ? (
+          <Button size="sm" variant="outline" onClick={openSettings}>
+            Change shortcut
+          </Button>
+        ) : browser === "firefox" ? (
+          <p>Change it in about:addons → ⚙ → Manage Extension Shortcuts.</p>
+        ) : (
+          <p>Change it in your browser's extension shortcut settings.</p>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
 function LinkRow({
   href,
   icon: Icon,
@@ -161,6 +214,8 @@ function Options() {
         </div>
 
         <AccountCard />
+
+        <ShortcutsCard />
 
         <Card>
           <CardHeader>

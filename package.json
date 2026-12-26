@@ -86,6 +86,15 @@
       "activeTab",
       "cookies"
     ],
+    "commands": {
+      "open-command-palette": {
+        "suggested_key": {
+          "default": "Alt+G",
+          "mac": "Alt+G"
+        },
+        "description": "Open the Nestfeed command palette on YouTube"
+      }
+    },
     "externally_connectable": {
       "matches": [
         "*://*.iconify.design/*",
