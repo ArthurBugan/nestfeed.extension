@@ -153,9 +153,9 @@ describe("GroupRow", () => {
 		);
 	}
 
-	function renderRow(channels: Map<string, Channel[] | undefined>) {
+	function renderRow(channels: Map<string, Channel[] | undefined>, list: Group[] = groups) {
 		const Wrapper = wrapperFor(createTestQueryClient());
-		const [node] = buildGroupTree(groups);
+		const [node] = buildGroupTree(list);
 		return render(
 			<Wrapper>
 				<ChannelsContext.Provider value={channels}>
@@ -203,6 +203,26 @@ describe("GroupRow", () => {
 		expect(listener).toHaveBeenCalledTimes(1);
 		expect((listener.mock.calls[0][0] as CustomEvent).detail).toEqual({ groupId: "g1" });
 		expect(screen.queryByText("Veritasium")).toBeNull();
+	});
+
+	it("an empty group has no chevron and ignores a stale expanded state", () => {
+		localStorage.setItem("nestfeed:sidebar-expanded", JSON.stringify(["e1"]));
+		const empty: Group[] = [{ id: "e1", name: "Useful links", channelCount: 0, createdAt: "", updatedAt: "" }];
+		renderRow(new Map([["e1", []]]), empty);
+		expect(screen.getByText("Useful links")).toBeTruthy();
+		expect(screen.queryByRole("button", { name: /Expand|Collapse/ })).toBeNull();
+		expect(screen.queryByText(/No channels yet|Adicione canais/)).toBeNull();
+	});
+
+	it("a parent group without channels of its own still expands into its sub-groups", async () => {
+		const tree: Group[] = [
+			{ id: "p1", name: "Animes", channelCount: 0, createdAt: "", updatedAt: "" },
+			{ id: "p2", name: "Winter", channelCount: 0, parentId: "p1", createdAt: "", updatedAt: "" },
+		];
+		renderRow(new Map([["p1", []], ["p2", []]]), tree);
+		fireEvent.click(screen.getByRole("button", { name: "Expand Animes" }));
+		expect(await screen.findByText("Winter")).toBeTruthy();
+		expect(screen.queryByText(/No channels yet/)).toBeNull();
 	});
 
 	it("clicking the name expands the group when nothing handles the feed event", async () => {

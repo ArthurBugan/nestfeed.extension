@@ -47,13 +47,19 @@ function useChannels(groupId: string, open: boolean) {
 export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number }) {
   const { dark } = useContentContext()
   const expanded = useExpandedGroups()
-  const open = expanded.isOpen(node.id)
+  const fromList = useGroupChannels(node.id)
+  // Nothing to list inline: no sub-groups and no channels. Such a group is
+  // only a link to its feed (which has its own empty state), so it gets no
+  // chevron and ignores any expanded state saved earlier.
+  const expandable =
+    node.children.length > 0 || node.channelCount > 0 || (fromList?.length ?? 0) > 0
+  const open = expandable && expanded.isOpen(node.id)
   const setOpen = (next: boolean) => expanded.setOpen(node.id, next)
   const { channels, isPending, isError, retry } = useChannels(node.id, open)
 
   const openFeed = () => {
     // Until a feed listener handles the event, the row still does something useful.
-    if (!requestGroupFeed(node.id)) setOpen(!open)
+    if (!requestGroupFeed(node.id) && expandable) setOpen(!open)
   }
 
   const countLabel = t("sidebar_channel_count", "$1 channels", [String(node.channelCount)])
@@ -73,7 +79,7 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
               ? "pr-11"
               : cn(
                   node.channelCount > 0 ? "pr-9" : "pr-3",
-                  "group-focus-within/row:pr-11 group-hover/row:pr-11"
+                  expandable && "group-focus-within/row:pr-11 group-hover/row:pr-11"
                 ),
             yt.text,
             yt.hoverBg,
@@ -97,25 +103,27 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
           </span>
         )}
 
-        <Collapsible.Trigger
-          aria-label={`${open ? "Collapse" : "Expand"} ${node.name}`}
-          className={cn(
-            yt.iconButton,
-            // No translate utilities: Tailwind's @property defaults don't apply in shadow roots.
-            "absolute top-1 right-1 transition-opacity",
-            open
-              ? "opacity-100"
-              : "opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100",
-            yt.text,
-            yt.hoverBg,
-            yt.pressBg,
-            yt.focus
-          )}>
-          <ChevronDown
-            aria-hidden
-            className={cn("transition-transform duration-200", open && "rotate-180")}
-          />
-        </Collapsible.Trigger>
+        {expandable && (
+          <Collapsible.Trigger
+            aria-label={`${open ? "Collapse" : "Expand"} ${node.name}`}
+            className={cn(
+              yt.iconButton,
+              // No translate utilities: Tailwind's @property defaults don't apply in shadow roots.
+              "absolute top-1 right-1 transition-opacity",
+              open
+                ? "opacity-100"
+                : "opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 focus-visible:opacity-100",
+              yt.text,
+              yt.hoverBg,
+              yt.pressBg,
+              yt.focus
+            )}>
+            <ChevronDown
+              aria-hidden
+              className={cn("transition-transform duration-200", open && "rotate-180")}
+            />
+          </Collapsible.Trigger>
+        )}
       </div>
 
       <Collapsible.Content className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
@@ -131,12 +139,6 @@ export function GroupRow({ node, depth = 0 }: { node: GroupNode; depth?: number 
           channels.map((channel) => (
             <ChannelRow key={channel.id} channel={channel} depth={depth + 1} />
           ))
-        ) : node.children.length === 0 ? (
-          <p
-            style={rowIndent(depth + 1)}
-            className={cn("flex h-10 items-center px-3 text-xs", yt.textSecondary)}>
-            {t("group_item_not_found", "No channels yet")}
-          </p>
         ) : null}
       </Collapsible.Content>
     </Collapsible.Root>
