@@ -32,6 +32,8 @@ describe("getChannelUrl", () => {
 		const spy = quiet();
 		expect(getChannelUrl("anime", "one-piece")).toBe("https://crunchyroll.com/series/one-piece");
 		expect(getChannelUrl("youtube", "UC123")).toBe("https://youtube.com/channel/UC123");
+		expect(getChannelUrl("youtube", "@handle")).toBe("https://youtube.com/@handle");
+		expect(getChannelUrl("youtube", "https://youtube.com/@x")).toBe("https://youtube.com/@x");
 		spy.mockRestore();
 	});
 

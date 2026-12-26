@@ -17,7 +17,10 @@ export function getChannelUrl(
     case "anime":
       return `https://crunchyroll.com/series/${url}`
     case "youtube":
-      return `https://youtube.com/channel/${url}`
+      if (/^https?:\/\//.test(url)) return url
+      return url.startsWith("@")
+        ? `https://youtube.com/${url}`
+        : `https://youtube.com/channel/${url}`
     case "website":
       if (url.startsWith("http://") || url.startsWith("https://")) {
         return url
