@@ -41,6 +41,8 @@ export interface QuickAddPanelProps {
   isLoading: boolean
   isError: boolean
   isCreating: boolean
+  /** The channel is still being looked up (e.g. from a video card). */
+  isResolving?: boolean
   onRetry: () => void
   onToggle: (group: FlatGroup) => void
   /** Resolves true when the group was created. */
@@ -61,6 +63,7 @@ export function QuickAddPanel({
   isLoading,
   isError,
   isCreating,
+  isResolving = false,
   onRetry,
   onToggle,
   onCreate,
@@ -158,7 +161,14 @@ export function QuickAddPanel({
         </button>
       </div>
 
-      {!canEdit ? (
+      {!canEdit && isResolving ? (
+        <div
+          className="mx-4 mb-4 flex items-center gap-2 rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground"
+          role="status">
+          <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden />
+          <p>Finding the channel…</p>
+        </div>
+      ) : !canEdit ? (
         <div className="mx-4 mb-4 flex gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm">
           <CircleAlert className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
           <p>

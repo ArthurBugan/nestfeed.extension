@@ -18,7 +18,7 @@ import { isSameChannel, type ChannelInfo } from "../lib/youtube"
 import { useToast } from "../toast"
 
 /** Same params as before: one request returns every group with its channels. */
-const GROUPS_PARAMS = { limit: GROUPS_LIMIT, includeChannels: true }
+export const GROUPS_PARAMS = { limit: GROUPS_LIMIT, includeChannels: true }
 const GROUPS_KEY = ["groups", GROUPS_PARAMS]
 
 const OPTIMISTIC_PREFIX = "optimistic:"
