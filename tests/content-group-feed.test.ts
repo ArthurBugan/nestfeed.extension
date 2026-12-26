@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { groupDashboardUrl } from "@/components/content/lib/constants";
 import {
 	createLimiter,
 	filterFeedVideos,
@@ -202,3 +203,11 @@ describe("open-group-feed event", () => {
 		expect(received).toEqual(["g3"]);
 	});
 });
+
+
+describe("groupDashboardUrl", () => {
+	it("links to the group's own page on nestfeed.app", () => {
+		expect(groupDashboardUrl("g1")).toBe("https://nestfeed.app/dashboard/groups/g1")
+		expect(groupDashboardUrl("a/b")).toBe("https://nestfeed.app/dashboard/groups/a%2Fb")
+	})
+})

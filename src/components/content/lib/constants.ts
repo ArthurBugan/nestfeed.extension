@@ -1,6 +1,10 @@
 /** Where users manage (create, rename, reorder) their groups. */
 export const DASHBOARD_GROUPS_URL = "https://nestfeed.app/dashboard/groups"
 
+/** A single group's page on nestfeed.app. */
+export const groupDashboardUrl = (groupId: string) =>
+  `${DASHBOARD_GROUPS_URL}/${encodeURIComponent(groupId)}`
+
 /** Iconify name used when a group has no icon (or its icon fails to load). */
 export const DEFAULT_GROUP_ICON = "lucide:folder-kanban"
 

@@ -70,6 +70,25 @@ describe("SidePanelApp", () => {
 		expect(link.getAttribute("href")).toBe("https://youtube.com/channel/UC123");
 	});
 
+	it("shows 'No channels yet' only for groups without sub-groups", async () => {
+		const parentOnly = [
+			{ id: "p1", name: "Animes", channelCount: 0, parentId: null, icon: "", createdAt: "", updatedAt: "" },
+			{ id: "p2", name: "Winter", channelCount: 0, parentId: "p1", icon: "", createdAt: "", updatedAt: "" },
+		];
+		renderPanel((url) => {
+			if (url.endsWith("/me")) return jsonResponse(user);
+			if (url.includes("/api/v3/groups")) return jsonResponse({ data: parentOnly, pagination: {} });
+			if (url.includes("/api/v2/groups/")) return jsonResponse({ data: { ...parentOnly[1], channels: [] } });
+			return jsonResponse({ data: null });
+		});
+		await userEvent.click(await screen.findByRole("button", { name: /^Animes/ }));
+		await screen.findByRole("button", { name: /^Winter/ });
+		expect(screen.queryByText("No channels yet")).toBeNull();
+
+		await userEvent.click(screen.getByRole("button", { name: /^Winter/ }));
+		expect(await screen.findByText("No channels yet")).toBeTruthy();
+	});
+
 	it("filters groups from the search box", async () => {
 		renderPanel(signedIn());
 		await screen.findByRole("button", { name: /^Music/ });

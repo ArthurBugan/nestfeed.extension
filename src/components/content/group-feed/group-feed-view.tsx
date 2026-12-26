@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { ChannelAvatar } from "../channel-avatar"
 import { useContentContext } from "../content-root"
 import { GroupIcon } from "../group-icon"
-import { DASHBOARD_GROUPS_URL, YOUTUBE_FONT, openDashboard } from "../lib/constants"
+import { YOUTUBE_FONT, groupDashboardUrl, openDashboard } from "../lib/constants"
 import { iconColor } from "../lib/icons"
 import { Tooltip, TooltipProvider } from "../tooltip"
 import { filterFeedVideos, type FeedChannel, type FeedFilter, type FeedKind } from "./feed-utils"
@@ -117,7 +117,7 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
         title="No YouTube channels in this group yet"
         description="Add channels with the “Add to group” button under any video, or from Nestfeed."
         action={
-          <PillLink href={DASHBOARD_GROUPS_URL}>
+          <PillLink href={groupDashboardUrl(groupId)}>
             Manage in Nestfeed <ExternalLink />
           </PillLink>
         }
@@ -187,6 +187,7 @@ export function GroupFeedView({ groupId, onClose }: { groupId: string; onClose: 
             refreshing={feed.isFetchingFeeds}
             onRefresh={feed.refetch}
             onClose={onClose}
+            manageUrl={groupDashboardUrl(groupId)}
           />
 
           {total > 0 && !feed.groupError && (
@@ -257,7 +258,8 @@ function FeedHeader({
   videoCount,
   refreshing,
   onRefresh,
-  onClose
+  onClose,
+  manageUrl
 }: {
   headingId: string
   headingRef: React.RefObject<HTMLHeadingElement | null>
@@ -269,6 +271,8 @@ function FeedHeader({
   refreshing: boolean
   onRefresh: () => void
   onClose: () => void
+  /** This group's page on nestfeed.app. */
+  manageUrl: string
 }) {
   const stack = channels.slice(0, 5)
   return (
@@ -318,7 +322,7 @@ function FeedHeader({
             <RotateCw className={cn(refreshing && "animate-spin")} />
           </button>
         </Tooltip>
-        <PillLink href={DASHBOARD_GROUPS_URL}>
+        <PillLink href={manageUrl}>
           Manage in Nestfeed <ExternalLink />
         </PillLink>
         <Tooltip label="Close (Esc)">

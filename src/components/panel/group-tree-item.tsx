@@ -109,12 +109,18 @@ export function GroupTreeItem({
               ))}
             </ul>
           )}
-          <div className="py-1 pr-1" style={contentIndent}>
-            <GroupChannels
-              groupId={group.id}
-              expectedCount={group.channelCount}
-            />
-          </div>
+          {/* A group with sub-groups doesn't need channels of its own: only
+              list them when it has some, and keep the "No channels yet"
+              prompt for leaf groups. */}
+          {(children.length === 0 || group.channelCount > 0) && (
+            <div className="py-1 pr-1" style={contentIndent}>
+              <GroupChannels
+                groupId={group.id}
+                expectedCount={group.channelCount}
+                hideEmpty={children.length > 0}
+              />
+            </div>
+          )}
         </CollapsibleContent>
       </Collapsible>
     </li>

@@ -11,10 +11,13 @@ import { ChannelListSkeleton } from "./skeletons"
 /** Lazily loads and lists the channels of an expanded group. */
 export function GroupChannels({
   groupId,
-  expectedCount
+  expectedCount,
+  hideEmpty = false
 }: {
   groupId: string
   expectedCount: number
+  /** Parent groups exist to hold sub-groups; an empty channel list is normal. */
+  hideEmpty?: boolean
 }) {
   const { addPage } = usePanelActions()
   const { data, isLoading, isError, refetch, isFetching } = useGroup(groupId)
@@ -38,6 +41,7 @@ export function GroupChannels({
   const channels = data?.channels ?? []
 
   if (channels.length === 0) {
+    if (hideEmpty) return null
     return (
       <div className="flex items-center justify-between gap-2 py-1 pl-2 pr-1 text-xs text-muted-foreground">
         <span>No channels yet</span>
